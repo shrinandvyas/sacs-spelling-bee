@@ -54,3 +54,11 @@ Provide a simple, child-friendly spelling-practice experience for the Scripps Sc
 - Check for whitespace errors with `git diff --check`.
 - Confirm a representative dictionary lookup returns a definition.
 - Test the published GitHub Pages URL on an iPhone or iPad before the competition, including replay, slow speech, meaning display, typing with the keyboard open, and retesting missed words.
+
+## Pronunciation improvements
+
+- Prefer a real US-English recording from the dictionary service when one exists (prefetched for the next words so playback starts inside the tap); fall back to the best available computer voice.
+- The gear menu lets the learner turn recordings off, choose a computer voice and set the normal speed.
+- `pronunciations.txt` (or `word = respelling` in a list file) overrides what the computer voice says for words it mispronounces.
+- Show the phonetic spelling, part of speech and a blanked example sentence; "Use in a sentence" speaks the sentence then the word.
+- After answering, "Hear it spelled" reads the letters aloud and a wrong answer highlights the letters that differ.

@@ -159,12 +159,25 @@
   .primary { font: inherit; font-weight: 700; font-size: 1.1rem; padding: 14px; border-radius: 14px; border: 0; background: var(--honey); color: var(--honey-ink); cursor: pointer; box-shadow: 0 4px 0 var(--honey-deep); }
   .primary:disabled { opacity: .4; cursor: default; box-shadow: none; }
 
-  .voicebox { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
-  .voicebox label { font-weight: 600; }
-  .voicebox select { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
-  .voicebox .slow { padding: 7px 14px; }
-  .voicehint { margin-top: 8px; font-size: .85rem; color: var(--muted); }
-
+  .gear { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 4px 6px; border-radius: 8px; display: inline-grid; place-items: center; }
+  .gear svg { width: 22px; height: 22px; }
+  .phon { font-size: 1.05rem; color: var(--muted); margin-top: -8px; min-height: 1.3em; letter-spacing: .02em; }
+  .phon b { color: var(--ink); font-weight: 600; }
+  .speakrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .meaning .pos { font-style: italic; color: var(--muted); margin-right: 4px; }
+  .meaning .eg { display: block; margin-top: 4px; color: var(--muted); }
+  .meaning .eg button { font: inherit; font-size: .85rem; font-weight: 600; margin-left: 6px; padding: 1px 10px; border-radius: 99px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .spellout { display: inline-block; margin-top: 8px; font: inherit; font-weight: 600; font-size: .95rem; padding: 5px 14px; border-radius: 99px; border: 2px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+  .diff { letter-spacing: .08em; }
+  .diff .ok { color: var(--good); }
+  .diff .no { color: var(--bad); text-decoration: underline wavy; }
+  .set { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+  .set label { font-weight: 600; }
+  .set select { font: inherit; font-size: 1rem; padding: 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); width: 100%; }
+  .set .row { display: flex; gap: 8px; align-items: center; }
+  .set .row label { flex: 1; font-weight: 500; }
+  .set input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--honey-deep); }
+  .set .small { font-size: .85rem; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) {
     .speaker.speaking::after { animation: none; opacity: .6; }
     .bar > div, .toast { transition: none; }
@@ -200,6 +213,7 @@
       <div class="actions">
         <button class="missed" id="missed" type="button"><span id="mlabel">Missed</span><span class="count zero" id="mcount">0</span></button>
         <button class="reset" id="reset" type="button">Start over</button>
+        <button class="gear" id="gear" type="button" aria-label="Voice settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
     </div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="bar"><div id="barfill"></div></div>
@@ -221,7 +235,11 @@
       </svg>
     </button>
     <div class="hint">Tap to hear the word</div>
-    <button class="slow" id="slow" type="button">Say it slowly</button>
+    <div class="speakrow">
+      <button class="slow" id="slow" type="button">Say it slowly</button>
+      <button class="slow" id="sentence" type="button" hidden>Use in a sentence</button>
+    </div>
+    <div class="phon" id="phon" hidden></div>
     <div class="meaning" id="meaning" role="status" aria-live="polite" hidden></div>
     <div class="result" aria-live="polite"><div class="toast" id="toast"></div><div id="resultBody"></div></div>
   </main>
@@ -254,6 +272,34 @@
     </section>
   </div>
 
+  <!-- Voice settings -->
+  <div class="sheet-wrap" id="vsheet" hidden>
+    <div class="backdrop"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="vsheetTitle">
+      <div class="sheet-head">
+        <h2 id="vsheetTitle">Pronunciation</h2>
+        <button class="x" id="closeVsheet" type="button" aria-label="Close">&#10005;</button>
+      </div>
+      <div class="set">
+        <div class="row">
+          <label for="prefRec">Use real recordings when available</label>
+          <input type="checkbox" id="prefRec" checked>
+        </div>
+        <div class="small">Recorded human voices (US English) are usually clearer than a computer voice. Words without a recording use the voice below.</div>
+      </div>
+      <div class="set" id="voicebox">
+        <label for="voiceSel">Computer voice</label>
+        <select id="voiceSel"></select>
+        <div class="small">On iPhone or iPad, download an Enhanced or Premium voice in Settings &gt; Accessibility &gt; Spoken Content &gt; Voices, then reload this page.</div>
+      </div>
+      <div class="set">
+        <label for="rateSel">Normal speed</label>
+        <select id="rateSel"><option value="0.7">Slower</option><option value="0.85">Normal</option><option value="1">Faster</option></select>
+      </div>
+      <div class="sheet-foot"><button class="primary" id="voiceTest" type="button">Test the word</button></div>
+    </section>
+  </div>
+
   <!-- Word list picker -->
   <div class="sheet-wrap" id="lsheet" hidden>
     <div class="backdrop" data-close="lsheet"></div>
@@ -263,12 +309,6 @@
         <button class="x" id="closeLsheet" type="button" aria-label="Close">&#10005;</button>
       </div>
       <ul class="mlist" id="llist"></ul>
-      <div class="voicebox" id="voicebox" hidden>
-        <label for="voiceSel">Voice</label>
-        <select id="voiceSel"></select>
-        <button class="slow" id="voiceTest" type="button">Test</button>
-      </div>
-      <div class="voicehint">Device default uses the voice already set on your device, which is usually the best one. To get a better voice on iPhone or iPad, download an Enhanced or Premium voice in Settings &gt; Accessibility &gt; Spoken Content &gt; Voices, then reload this page.</div>
     </section>
   </div>
 
@@ -303,7 +343,8 @@
     sheet: $("sheet"), closeSheet: $("closeSheet"),
     sheetTitle: $("sheetTitle"), mlist: $("mlist"), fixednote: $("fixednote"), retest: $("retest"),
     lsheet: $("lsheet"), closeLsheet: $("closeLsheet"), llist: $("llist"),
-    voiceBox: $("voicebox"), voiceSel: $("voiceSel"), voiceTest: $("voiceTest")
+    gear: $("gear"), vsheet: $("vsheet"), closeVsheet: $("closeVsheet"), voiceSel: $("voiceSel"), voiceBox: $("voicebox"),
+    prefRec: $("prefRec"), rateSel: $("rateSel"), voiceTest: $("voiceTest"), phon: $("phon"), sentence: $("sentence")
   };
 
   // ---- helpers ----
@@ -313,10 +354,10 @@
   }
   function okIn(map, e) { return has(map, e.w) && e.ok.indexOf(norm(map[e.w])) !== -1; }
 
-  // One word per line. "fertilizer | fertiliser" = both spellings accepted.
-  // "piñata = pin-yah-ta" = the text after = is what gets spoken (for words the voice gets wrong).
-  function parseList(text) {
-    var out = [], seen = {};
+  // One word per line. "fertilizer | fertiliser" = both spellings accepted, the first is spoken.
+  // "piñata = pin-yah-ta" = the text after = is spoken instead (for words the voice gets wrong).
+  var PRON = {};   // from pronunciations.txt: word -> respelling
+  function parsePron(text) {
     text.split(/\r?\n/).forEach(function (line) {
       line = line.trim();
       if (!line || line.charAt(0) === "#") return;
@@ -330,6 +371,7 @@
     return out;
   }
   function makeList(meta, words) {
+    words.forEach(function (e) { if (!e.say && has(PRON, e.w)) e.say = PRON[e.w]; });
     var l = { id: String(meta.id), title: meta.title, note: meta.note || "", words: words, index: Object.create(null), byKey: Object.create(null), error: false };
     words.forEach(function (e, i) { l.index[e.w] = i; l.byKey[e.w] = e; });
     return l;
@@ -416,55 +458,108 @@
     });
   }
 
-  // Meanings are looked up once, then kept on the device so changing words is fast.
-  // A separate request keeps the spelling lists small and easy to update.
-  var MEANING_KEY = "sbee:meanings:v1";
-  var meanings = {};
-  var meaningRequest = 0;
-  try { meanings = JSON.parse(localStorage.getItem(MEANING_KEY)) || {}; } catch (e) {}
-  function saveMeanings() { try { localStorage.setItem(MEANING_KEY, JSON.stringify(meanings)); } catch (e) {} }
-  function firstDefinition(data) {
-    var found = "";
-    (Array.isArray(data) ? data : []).some(function (entry) {
-      return (entry.meanings || []).some(function (meaning) {
-        return (meaning.definitions || []).some(function (definition) {
-          if (definition && definition.definition) { found = definition.definition; return true; }
-          return false;
+  // ---- word info: meaning, example sentence, phonetics and a real recording ----
+  // Looked up once per word, then kept on the device. A separate request keeps the lists small.
+  var INFO_KEY = "sbee:info:v2";
+  var info = {};
+  var infoWaiting = {};
+  var infoRequest = 0;
+  try { info = JSON.parse(localStorage.getItem(INFO_KEY)) || {}; } catch (e) {}
+  function saveInfo() { try { localStorage.setItem(INFO_KEY, JSON.stringify(info)); } catch (e) {} }
+  function clip(t, n) {
+    t = String(t || "").replace(/\s+/g, " ").trim();
+    return t.length > n ? t.slice(0, n - 3).replace(/\s+\S*$/, "") + "…" : t;
+  }
+  function parseInfo(data) {
+    var out = { def: "", pos: "", ex: "", ph: "", audio: "" }, fallbackAudio = "";
+    (Array.isArray(data) ? data : []).forEach(function (entry) {
+      if (!out.ph && entry.phonetic) out.ph = entry.phonetic;
+      (entry.phonetics || []).forEach(function (p) {
+        if (!out.ph && p.text) out.ph = p.text;
+        if (p.audio) {
+          if (/-us\.|\/us\/|_us_|-us-/i.test(p.audio)) { if (!out.audio) out.audio = p.audio; }
+          else if (!/-(uk|au)\.|\/(uk|au)\//i.test(p.audio) && !fallbackAudio) fallbackAudio = p.audio;
+        }
+      });
+      (entry.meanings || []).forEach(function (m) {
+        (m.definitions || []).forEach(function (d) {
+          if (!d) return;
+          if (!out.def && d.definition) { out.def = clip(d.definition, 190); out.pos = m.partOfSpeech || ""; }
+          if (!out.ex && d.example) out.ex = clip(d.example, 160);
         });
       });
     });
-    found = found.replace(/\s+/g, " ").trim();
-    return found.length > 190 ? found.slice(0, 187).replace(/\s+\S*$/, "") + "…" : found;
+    if (!out.audio) out.audio = fallbackAudio;
+    if (out.audio && out.audio.indexOf("//") === 0) out.audio = "https:" + out.audio;
+    return out;
+  }
+  // Resolves with the info (or null). Repeat calls share one request.
+  function getInfo(word) {
+    if (info[word]) return Promise.resolve(info[word]);
+    if (infoWaiting[word]) return infoWaiting[word];
+    infoWaiting[word] = fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word))
+      .then(function (r) { if (!r.ok) throw new Error("none"); return r.json(); })
+      .then(function (data) {
+        var p = parseInfo(data);
+        if (!p.def && !p.audio && !p.ph) throw new Error("none");
+        info[word] = p; saveInfo();
+        return p;
+      })
+      .catch(function () { return null; })
+      .then(function (p) { delete infoWaiting[word]; return p; });
+    return infoWaiting[word];
+  }
+  function blank(text, word) {
+    var esc = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return text.replace(new RegExp(esc + "\\w*", "gi"), "____");
+  }
+  function paintInfo(entry, p, loading) {
+    els.meaning.textContent = "";
+    if (p && p.def) {
+      var strong = document.createElement("strong"); strong.textContent = "Meaning: ";
+      els.meaning.appendChild(strong);
+      if (p.pos) { var ps = document.createElement("span"); ps.className = "pos"; ps.textContent = "(" + p.pos + ")"; els.meaning.appendChild(ps); }
+      els.meaning.appendChild(document.createTextNode(" " + p.def));
+    } else {
+      els.meaning.textContent = loading ? "Meaning: Looking it up…" : "Meaning: A short definition is unavailable right now.";
+    }
+    if (p && p.ex) { var eg = document.createElement("span"); eg.className = "eg"; eg.textContent = "Example: " + blank(p.ex, entry.w); els.meaning.appendChild(eg); }
+    els.sentence.hidden = !(p && p.ex);
+    els.phon.hidden = !(p && p.ph);
+    els.phon.textContent = p && p.ph ? "Sounds like " + p.ph : "";
   }
   function showMeaning(entry) {
-    if (!entry) { els.meaning.hidden = true; return; }
-    var word = entry.w, request = ++meaningRequest;
+    if (!entry) { els.meaning.hidden = true; els.sentence.hidden = true; els.phon.hidden = true; return; }
+    var request = ++infoRequest;
     els.meaning.hidden = false;
-    if (meanings[word]) { els.meaning.textContent = "Meaning: " + meanings[word]; return; }
-    els.meaning.textContent = "Meaning: Looking it up…";
-    fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word))
-      .then(function (r) { if (!r.ok) throw new Error("No definition"); return r.json(); })
-      .then(function (data) {
-        var definition = firstDefinition(data);
-        if (!definition) throw new Error("No definition");
-        meanings[word] = definition;
-        saveMeanings();
-        if (request === meaningRequest) els.meaning.textContent = "Meaning: " + definition;
-      })
-      .catch(function () {
-        if (request === meaningRequest) els.meaning.textContent = "Meaning: A short definition is unavailable right now.";
-      });
+    paintInfo(entry, info[entry.w] || null, !info[entry.w]);
+    if (!info[entry.w]) getInfo(entry.w).then(function (p) { if (request === infoRequest) paintInfo(entry, p, false); });
+  }
+  // Fetch the next few words quietly so recordings are ready the moment they're tapped.
+  // (Phones only allow audio to start right after a tap, so it can't wait on a download.)
+  function prefetchAhead() {
+    var r = run(), p = pos();
+    for (var i = 0; i < 3; i++) { var e = r[p + i]; if (e && !info[e.w]) getInfo(e.w); }
   }
 
   // ---- speech ----
-  var voice = null;
+  var PREF_KEY = "sbee:prefrec", RATE_KEY = "sbee:rate", VOICE_KEY = "sbee:voice";
+  var voice = null, voices = [];
+  var preferRecording = true, baseRate = 0.85;
+  try {
+    if (localStorage.getItem(PREF_KEY) === "0") preferRecording = false;
+    var r0 = parseFloat(localStorage.getItem(RATE_KEY)); if (r0 >= 0.5 && r0 <= 1.2) baseRate = r0;
+  } catch (e) {}
   var canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  var VOICE_KEY = "sbee:voice";
-  var voices = [];
+  var audioEl = null;
+  try { audioEl = new Audio(); audioEl.preload = "auto"; } catch (e) {}
+
+  function isUS(v) { return /^en[-_]US$/i.test(v.lang); }
   function voiceScore(v) {
     var s = 0, n = v.name || "";
-    if (/^en[-_]US$/i.test(v.lang)) s += 50; else s += 20;
+    s += isUS(v) ? 50 : 20;
     if (/premium/i.test(n)) s += 40; else if (/enhanced/i.test(n)) s += 30;
+    if (/natural|neural|online/i.test(n)) s += 35;
     if (/samantha|\bava\b|allison|google us english|jenny|aria|zira|nicky|aaron/i.test(n)) s += 10;
     if (/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/i.test(n)) s -= 100;
     return s;
@@ -472,19 +567,18 @@
   function fillVoiceSelect() {
     els.voiceSel.innerHTML = "";
     var d0 = document.createElement("option");
-    d0.value = "";
-    d0.textContent = "Device default (recommended)";
-    d0.selected = !voice;
+    d0.value = ""; d0.textContent = "Best available (recommended)";
     els.voiceSel.appendChild(d0);
     voices.forEach(function (v) {
       var o = document.createElement("option");
       o.value = v.voiceURI;
-      o.textContent = v.name + (/^en[-_]US$/i.test(v.lang) ? "" : " (" + v.lang + ")");
-      o.selected = v === voice;
+      o.textContent = v.name + (isUS(v) ? "" : " (" + v.lang + ")");
       els.voiceSel.appendChild(o);
     });
+    els.voiceSel.value = chosenVoice ? chosenVoice.voiceURI : "";
     els.voiceBox.hidden = !voices.length;
   }
+  var chosenVoice = null;   // what the person picked; null = best available
   function pickVoice() {
     if (!canSpeak) return;
     var all = speechSynthesis.getVoices();
@@ -493,7 +587,8 @@
                 .sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
     var saved = null;
     try { saved = localStorage.getItem(VOICE_KEY); } catch (e) {}
-    voice = voices.filter(function (v) { return v.voiceURI === saved; })[0] || null;   // null = device default
+    chosenVoice = voices.filter(function (v) { return v.voiceURI === saved; })[0] || null;
+    voice = chosenVoice || voices[0] || null;   // highest-scoring English voice beats a bare device default
     fillVoiceSelect();
   }
   if (canSpeak) {
@@ -503,38 +598,106 @@
     addNote("This browser can't speak words aloud. Try Chrome or Safari.");
   }
 
-  // iPhone and iPad Safari only permit speech that starts as part of a tap.
-  // Keep the first interaction inside the browser's gesture, then speak words
-  // synchronously instead of waiting for a timer (which Safari may block).
+  // iPhone and iPad Safari only permit speech/audio that starts as part of a tap.
+  // Keep the first interaction inside the browser's gesture, then speak synchronously
+  // instead of waiting for a timer (which Safari may block).
   var speechUnlocked = false;
   function unlockSpeech() {
-    if (!canSpeak || speechUnlocked) return;
+    if (speechUnlocked) return;
     try {
-      var warmup = new SpeechSynthesisUtterance(" ");
-      warmup.volume = 0;
-      warmup.rate = 10;
-      speechSynthesis.speak(warmup);
-      speechSynthesis.cancel();
-      speechSynthesis.resume();
+      if (canSpeak) {
+        var warmup = new SpeechSynthesisUtterance(" ");
+        warmup.volume = 0; warmup.rate = 10;
+        speechSynthesis.speak(warmup);
+        speechSynthesis.cancel();
+        speechSynthesis.resume();
+      }
+      if (audioEl) {
+        audioEl.muted = true;
+        var pr = audioEl.play();
+        if (pr && pr.catch) pr.catch(function () {});
+        audioEl.pause();
+        audioEl.muted = false;
+      }
       speechUnlocked = true;
     } catch (e) {}
   }
 
-  function say(slow, entry) {
-    if (!canSpeak || !L) return;
+  function setSpeaking(on) { els.speak.classList.toggle("speaking", on); }
+  function stopAll() {
+    if (canSpeak) speechSynthesis.cancel();
+    if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+    setSpeaking(false);
+  }
+  function speakText(text, rate, ring) {
+    if (!canSpeak) return;
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    if (voice) u.voice = voice;
+    u.rate = rate;
+    if (ring) { u.onstart = function () { setSpeaking(true); }; u.onend = u.onerror = function () { setSpeaking(false); }; }
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+  }
+  function speakWord(slow, entry) {
+    // A respelling ("= pin-yah-ta" in the list or pronunciations.txt) fixes words the computer voice gets wrong.
+    speakText(entry.say || entry.w, slow ? 0.5 : baseRate, true);
+  }
+  function playRecording(url, slow, entry) {
+    audioEl.src = url;
+    audioEl.defaultPlaybackRate = audioEl.playbackRate = slow ? 0.6 : 1;
+    audioEl.onplaying = function () { setSpeaking(true); };
+    audioEl.onended = function () { setSpeaking(false); };
+    audioEl.onerror = function () { setSpeaking(false); if (info[entry.w]) info[entry.w].audio = ""; speakWord(slow, entry); };
+    var p = audioEl.play();
+    if (p && p.catch) p.catch(function () { setSpeaking(false); speakWord(slow, entry); });
+  }
+  function say(slow, entry, forceVoice) {
+    if (!L) return;
     entry = entry || cur();
     if (!entry) return;
     unlockSpeech();
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(entry.say || entry.w);
-    u.lang = "en-US";
-    if (voice) u.voice = voice;
-    u.rate = slow ? 0.5 : 0.85;
-    u.onstart = function () { els.speak.classList.add("speaking"); };
-    u.onend = u.onerror = function () { els.speak.classList.remove("speaking"); };
-    // Do not defer this call: iOS Safari treats delayed speech as autoplay.
-    speechSynthesis.resume();
-    speechSynthesis.speak(u);
+    stopAll();
+    var p = info[entry.w];
+    if (preferRecording && !forceVoice && audioEl && p && p.audio) { playRecording(p.audio, slow, entry); return; }
+    speakWord(slow, entry);
+  }
+  // Sentence, then the word again, like a real bee.
+  function saySentence() {
+    var e = cur(), p = e && info[e.w];
+    if (!p || !p.ex || !canSpeak) return;
+    unlockSpeech();
+    stopAll();
+    speakText(p.ex, baseRate, true);
+    speakText(e.say || e.w, baseRate, true);
+  }
+  function spellAloud(word) {
+    if (!canSpeak) return;
+    unlockSpeech();
+    stopAll();
+    var letters = word.split("").map(function (c) {
+      return c === "-" ? "dash" : c === " " ? "space" : c === "'" ? "apostrophe" : c;
+    });
+    speakText(letters.join(", "), 0.6, false);
+  }
+
+  // Letters that line up with the right spelling are green; the rest are marked.
+  function diffHtml(typed, word) {
+    var a = typed.toLowerCase(), b = word.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    var n = a.length, m = b.length, t = [], i, j;
+    for (i = 0; i <= n; i++) { t.push([]); for (j = 0; j <= m; j++) t[i].push(0); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--)
+      t[i][j] = a.charAt(i) === b.charAt(j) ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    var span = document.createElement("span"); span.className = "diff";
+    i = 0; j = 0;
+    while (i < n) {
+      var s = document.createElement("span");
+      if (j < m && a.charAt(i) === b.charAt(j)) { s.className = "ok"; s.textContent = typed.charAt(i); i++; j++; }
+      else if (j < m && t[i][j + 1] >= t[i + 1][j]) { j++; continue; }
+      else { s.className = "no"; s.textContent = typed.charAt(i); i++; }
+      span.appendChild(s);
+    }
+    return span;
   }
 
   // ---- render ----
@@ -553,6 +716,7 @@
     }
     var rt = !!S.rt, p = pos(), e = cur(), m = amap();
     showMeaning(e);
+    prefetchAhead();
     var c = counts(), last = p === T - 1;
     document.body.classList.toggle("retest", rt);
 
@@ -589,17 +753,29 @@
     } else if (okIn(m, e)) {
       els.result.innerHTML = '<div class="box good"><div class="headline">Correct!</div><div class="answer"></div></div>';
       els.result.querySelector(".answer").textContent = e.w;
+      addSpellBtn(e);
     } else {
       els.result.innerHTML = '<div class="box bad"><div class="headline">Not quite. The word is:</div><div class="answer"></div><div class="typed"></div></div>';
       els.result.querySelector(".answer").textContent = e.w;
-      els.result.querySelector(".typed").textContent = "You typed: " + m[e.w];
+      var tp = els.result.querySelector(".typed");
+      tp.textContent = "You typed: ";
+      tp.appendChild(diffHtml(m[e.w], e.w));
       if (!last) {
         var tip = document.createElement("div");
         tip.className = "typed";
         tip.textContent = "Tap Next when you're ready.";
         els.result.querySelector(".box").appendChild(tip);
       }
+      addSpellBtn(e);
     }
+  }
+
+  function addSpellBtn(e) {
+    if (!canSpeak) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "spellout"; b.textContent = "Hear it spelled";
+    b.addEventListener("click", function () { spellAloud(e.w); });
+    els.result.querySelector(".box").appendChild(b);
   }
 
   function focusAnswer() {
@@ -662,8 +838,8 @@
   }
 
   // ---- sheets ----
-  function closeSheets() { els.sheet.hidden = true; els.lsheet.hidden = true; }
-  function anySheetOpen() { return !els.sheet.hidden || !els.lsheet.hidden; }
+  function closeSheets() { els.sheet.hidden = true; els.lsheet.hidden = true; els.vsheet.hidden = true; }
+  function anySheetOpen() { return !els.sheet.hidden || !els.lsheet.hidden || !els.vsheet.hidden; }
 
   var SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 
@@ -749,7 +925,7 @@
 
   function switchList(l) {
     if (l.error) return;
-    if (canSpeak) speechSynthesis.cancel();
+    stopAll();
     closeSheets();
     if (l === L) return;
     L = l;
@@ -792,6 +968,32 @@
   }
   els.answer.addEventListener("focus", function () { setTimeout(updateViewport, 0); });
   els.answer.addEventListener("blur", function () { setTimeout(updateViewport, 0); });
+  els.gear.addEventListener("click", function () {
+    els.sheet.hidden = true; els.lsheet.hidden = true;
+    els.prefRec.checked = preferRecording;
+    els.rateSel.value = String(baseRate);
+    if (!els.rateSel.value) els.rateSel.value = "0.85";
+    els.vsheet.hidden = false;
+    els.closeVsheet.focus();
+  });
+  els.closeVsheet.addEventListener("click", closeSheets);
+  els.prefRec.addEventListener("change", function () {
+    preferRecording = els.prefRec.checked;
+    try { localStorage.setItem(PREF_KEY, preferRecording ? "1" : "0"); } catch (e) {}
+    say(false);
+  });
+  els.rateSel.addEventListener("change", function () {
+    baseRate = parseFloat(els.rateSel.value) || 0.85;
+    try { localStorage.setItem(RATE_KEY, String(baseRate)); } catch (e) {}
+  });
+  els.voiceSel.addEventListener("change", function () {
+    chosenVoice = voices.filter(function (x) { return x.voiceURI === els.voiceSel.value; })[0] || null;
+    voice = chosenVoice || voices[0] || null;
+    try { localStorage.setItem(VOICE_KEY, chosenVoice ? chosenVoice.voiceURI : ""); } catch (e) {}
+    say(false, null, true);   // preview the computer voice
+  });
+  els.voiceTest.addEventListener("click", function () { say(false); });
+  els.sentence.addEventListener("click", function () { saySentence(); focusAnswer(); });
   els.speak.addEventListener("click", function () { say(false); focusAnswer(); });
   els.slow.addEventListener("click", function () { say(true); });
   els.answer.addEventListener("keydown", function (e) {
@@ -801,13 +1003,6 @@
   els.back.addEventListener("click", function () { go(pos() - 1, true); });
   els.missed.addEventListener("click", function () { if (!L) return; if (S.rt) exitRetest(); else openMissed(); });
   els.listbtn.addEventListener("click", openLists);
-  els.voiceSel.addEventListener("change", function () {
-    var v = voices.filter(function (x) { return x.voiceURI === els.voiceSel.value; })[0] || null;
-    voice = v;
-    try { localStorage.setItem(VOICE_KEY, v ? v.voiceURI : ""); } catch (e) {}
-    say(false);
-  });
-  els.voiceTest.addEventListener("click", function () { say(false); });
   els.closeSheet.addEventListener("click", closeSheets);
   els.closeLsheet.addEventListener("click", closeSheets);
   Array.prototype.forEach.call(document.querySelectorAll(".backdrop"), function (b) { b.addEventListener("click", closeSheets); });
@@ -852,7 +1047,7 @@
     });
   }
   function loadLists() {
-    return fetchText("lists.json").then(function (txt) {
+    return fetchText("pronunciations.txt").then(parsePron, function () {}).then(function () { return fetchText("lists.json"); }).then(function (txt) {
       var m = JSON.parse(txt);
       var metas = (Array.isArray(m) ? m : m.lists) || [];
       metas = metas.filter(function (x) { return x && x.id && x.title && x.file; });
