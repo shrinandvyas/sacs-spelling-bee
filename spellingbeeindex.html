@@ -236,6 +236,46 @@
   .dlinks button { font: inherit; font-size: .9rem; font-weight: 600; background: none; border: 0; color: #2f42d9; cursor: pointer; padding: 4px 2px; }
   .dlinks button.on { text-decoration: underline; }
 
+  /* ---- Scroll mode: one word per screen, swipe up for the next ---- */
+  body.feed .top, body.feed main, body.feed .bottom { display: none; }
+  .fwrap { flex: 1; min-height: 0; position: relative; display: none; background: #ffd21a; color: #20284a; }
+  body.feed .fwrap { display: block; }
+  .fscroll { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .fscroll::-webkit-scrollbar { display: none; }
+  .slide {
+    height: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative;
+    display: flex; align-items: center; justify-content: center; padding: 74px 84px 40px 22px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104'%3E%3Cpath d='M30 0h60l30 52-30 52H30L0 52z' fill='none' stroke='%23e0a800' stroke-opacity='.35' stroke-width='3'/%3E%3C/svg%3E");
+    background-size: 150px 130px;
+  }
+  .slide:nth-child(3n+2) { background-color: #ffc94d; }
+  .slide:nth-child(3n+3) { background-color: #ffdf5e; }
+  .sl-in { width: 100%; max-width: 460px; }
+  .sl-meta { font-size: 1.1rem; color: #3b4468; min-height: 1.4em; }
+  .sl-meta i { margin-right: 8px; }
+  .sl-word { margin: 4px 0 12px; font-size: clamp(2.4rem, 12vw, 3.6rem); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; color: #16182a; }
+  .sl-def { font-size: 1.15rem; line-height: 1.4; background: rgba(255,255,255,.85); border-radius: 16px; padding: 12px 14px; }
+  .sl-ex { margin-top: 10px; font-size: 1.05rem; line-height: 1.4; color: #3b3000; font-style: italic; }
+  .sl-ex mark { background: #fff; color: #16182a; border-radius: 4px; padding: 0 3px; font-style: normal; font-weight: 600; }
+  .sl-acts { position: absolute; right: 12px; bottom: 96px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .sl-act { width: 58px; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 0; font: inherit; font-size: .78rem; font-weight: 600; color: #20284a; cursor: pointer; }
+  .sl-act .ic { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .sl-act .ic svg { width: 26px; height: 26px; }
+  .sl-act.big .ic { width: 62px; height: 62px; background: #2f42d9; color: #fff; }
+  .sl-act.big .ic svg { width: 32px; height: 32px; }
+  .sl-act.on .ic { background: #2f42d9; color: #fff; }
+  .sl-act.on .ic svg { fill: currentColor; }
+  .fswipe { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: .9rem; color: #5c4a00; pointer-events: none; }
+  .ftop {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: linear-gradient(#2f42d9, rgba(47,66,217,.92)); color: #fff;
+  }
+  .ftop .dlist { margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fcount { font-weight: 700; font-size: 1.05rem; }
+  .fsound { font: inherit; font-size: .85rem; font-weight: 600; color: #fff; background: rgba(255,255,255,.18); border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+  .fstart { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(22,24,42,.55); border: 0; width: 100%; cursor: pointer; font: inherit; }
+  .fstart span { background: #fff; color: #20284a; font-size: 1.2rem; font-weight: 700; padding: 16px 26px; border-radius: 18px; box-shadow: 0 6px 0 #c9ccd8; }
+
   @media (prefers-reduced-motion: reduce) {
     .face, .hex.speaking { animation: none; }
     .speaker.speaking::after { animation: none; opacity: .6; }
@@ -315,6 +355,18 @@
     </div>
   </footer>
 
+  <!-- Scroll mode -->
+  <section class="fwrap" id="fwrap" aria-label="Scroll through words">
+    <div class="ftop">
+      <button class="dlist" id="flist" type="button" aria-haspopup="dialog"><span id="flistname">Loading…</span> &#9662;</button>
+      <span class="fcount" id="fcount">0/0</span>
+      <button class="fsound" id="fsound" type="button" aria-pressed="true">Auto-say: on</button>
+      <button class="dgear" id="fgear" type="button" aria-label="Settings and practice style"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+    <div class="fscroll" id="fscroll" tabindex="0"></div>
+    <button class="fstart" id="fstart" type="button"><span>Tap to start with sound</span></button>
+  </section>
+
   <!-- Flashcards -->
   <section class="deck" id="deck" aria-label="Flashcards">
     <header class="dhead"><div class="dhead-in">
@@ -384,7 +436,7 @@
       </div>
       <div class="set">
         <label for="modeSel">Practice style</label>
-        <select id="modeSel"><option value="cards">Flashcards (double-tap to reveal)</option><option value="type">Type the spelling</option></select>
+        <select id="modeSel"><option value="feed">Scroll through words (swipe up)</option><option value="cards">Flashcards (double-tap to reveal)</option><option value="type">Type the spelling</option></select>
       </div>
       <div class="set">
         <div class="row">
@@ -894,6 +946,7 @@
   // ---- render ----
   function render() {
     if (!L) return;
+    if (mode === "feed") { els.listname.textContent = L.title; renderFeed(); return; }
     if (mode === "cards") { els.listname.textContent = L.title; renderCards(); return; }
     els.listname.textContent = L.title;
     var T = total();
@@ -971,7 +1024,7 @@
   }
 
   function focusAnswer() {
-    if (mode === "cards") return;
+    if (mode !== "type") return;
     if (els.answer.disabled) return;
     try { els.answer.focus({ preventScroll: true }); } catch (e) {}
   }
@@ -1155,8 +1208,12 @@
   // ---- flashcard mode ----
   // Front: sound, meaning, sentence (no spelling). Double-tap the card to show the word.
   var MODE_KEY = "sbee:mode", BM_PREFIX = "sbee:bm:";
-  var mode = "cards";
-  try { if (localStorage.getItem(MODE_KEY) === "type") mode = "type"; } catch (e) {}
+  var mode = "feed";
+  try { var savedMode = localStorage.getItem(MODE_KEY); if (savedMode === "type" || savedMode === "cards") mode = savedMode; } catch (e) {}
+  function applyModeClass() {
+    document.body.classList.toggle("cards", mode === "cards");
+    document.body.classList.toggle("feed", mode === "feed");
+  }
   var flipped = false, onlyBm = false, bm = {};
   var dk = {
     deck: $("deck"), count: $("dcount"), fill: $("dfill"), gear: $("dgear"), list: $("dlist"), listname: $("dlistname"),
@@ -1234,7 +1291,7 @@
   function setMode(m) {
     mode = m;
     try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
-    document.body.classList.toggle("cards", m === "cards");
+    applyModeClass();
     if (dk.modeSel) dk.modeSel.value = m;
     stopAll();
     if (L) render();
@@ -1277,6 +1334,135 @@
     if (e.key === "ArrowRight") moveCard(1, true);
     else if (e.key === "ArrowLeft") moveCard(-1, true);
     else if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+  });
+
+  // ---- scroll mode: one word per screen, spelled out; swipe up for the next ----
+  var AUTO_KEY = "sbee:autosay";
+  var autoSay = true;
+  try { if (localStorage.getItem(AUTO_KEY) === "0") autoSay = false; } catch (e) {}
+  var fd = {
+    wrap: $("fwrap"), scroll: $("fscroll"), list: $("flist"), listname: $("flistname"), count: $("fcount"),
+    sound: $("fsound"), gear: $("fgear"), start: $("fstart")
+  };
+  var feedFor = null, feedActive = -1;
+  var ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var ICON_SLOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
+  var ICON_ABC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l3-9 3 9M4 14h4M12 8v9h3a2 2 0 0 0 0-4.5h-3M12 12.5h2.5a2 2 0 0 0 0-4.5H12M21 9.5a3 3 0 1 0 0 5"/></svg>';
+  var ICON_BM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+
+  function feedAct(act, icon, label, big) {
+    return '<button type="button" class="sl-act' + (big ? " big" : "") + '" data-act="' + act + '"><span class="ic">' + icon + '</span><span>' + label + '</span></button>';
+  }
+  function markWord(el, text, word) {
+    var esc = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    String(text).split(new RegExp("(" + esc + "\\w*)", "gi")).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) { var m = document.createElement("mark"); m.textContent = part; el.appendChild(m); }
+      else el.appendChild(document.createTextNode(part));
+    });
+  }
+  function buildFeed() {
+    fd.scroll.innerHTML = "";
+    feedFor = L.id + ":" + L.words.length;
+    feedActive = -1;
+    L.words.forEach(function (e, i) {
+      var s = document.createElement("article");
+      s.className = "slide";
+      s.setAttribute("data-i", i);
+      s.innerHTML = '<div class="sl-in"><div class="sl-meta"></div><h2 class="sl-word"></h2><div class="sl-def">…</div><div class="sl-ex"></div></div>' +
+        '<div class="sl-acts">' + feedAct("say", ICON_SPEAK, "Hear it", true) + feedAct("slow", ICON_SLOW, "Slowly") +
+        feedAct("spell", ICON_ABC, "Spell it") + feedAct("bm", ICON_BM, "Save") + '</div>' +
+        (i === 0 ? '<div class="fswipe">Swipe up for the next word</div>' : "");
+      s.querySelector(".sl-word").textContent = e.w;
+      fd.scroll.appendChild(s);
+    });
+  }
+  // Every slide is exactly one screen tall, so the scroll position says which word is showing.
+  var feedSettle = 0;
+  function feedCheck() {
+    if (mode !== "feed" || !L || !fd.scroll.clientHeight) return;
+    feedActivate(Math.round(fd.scroll.scrollTop / fd.scroll.clientHeight));
+  }
+  fd.scroll.addEventListener("scroll", function () {
+    // Update the counter as it moves; speak only once the swipe has settled on a word.
+    clearTimeout(feedSettle);
+    feedSettle = setTimeout(feedCheck, 140);
+  }, { passive: true });
+  function fillSlide(i) {
+    var s = fd.scroll.children[i], e = L.words[i];
+    if (!s || !e || s.getAttribute("data-filled")) return;
+    s.setAttribute("data-filled", "1");
+    getInfo(e.w).then(function (p) {
+      var meta = s.querySelector(".sl-meta"), def = s.querySelector(".sl-def"), ex = s.querySelector(".sl-ex");
+      meta.textContent = "";
+      var sounds = p ? respell(p.ph) : "";
+      if (p && p.pos) { var it = document.createElement("i"); it.textContent = p.pos; meta.appendChild(it); }
+      if (sounds) meta.appendChild(document.createTextNode("/ " + sounds + " /"));
+      def.textContent = p && p.def ? p.def : "No short definition available for this word.";
+      ex.textContent = "";
+      if (p && p.ex) markWord(ex, p.ex, e.w);
+    });
+  }
+  function paintBm(i) {
+    var s = fd.scroll.children[i], e = L.words[i];
+    if (!s || !e) return;
+    var b = s.querySelector('[data-act="bm"]');
+    b.classList.toggle("on", has(bm, e.w));
+    b.lastChild.textContent = has(bm, e.w) ? "Saved" : "Save";
+  }
+  function feedActivate(i) {
+    if (i === feedActive || i < 0 || i >= L.words.length) return;
+    feedActive = i;
+    var e = L.words[i];
+    S.cur = e.w;
+    save();
+    fd.count.textContent = (i + 1) + "/" + L.words.length;
+    for (var k = -1; k <= 3; k++) fillSlide(i + k);
+    paintBm(i);
+    if (autoSay && speechUnlocked && mode === "feed" && !anySheetOpen()) say(false, e);
+  }
+  function renderFeed() {
+    fd.listname.textContent = L.title;
+    fd.sound.textContent = "Auto-say: " + (autoSay ? "on" : "off");
+    fd.sound.setAttribute("aria-pressed", autoSay ? "true" : "false");
+    fd.start.hidden = speechUnlocked || !canSpeak;
+    if (feedFor !== L.id + ":" + L.words.length) buildFeed();
+    var i = L.index[S.cur] || 0;
+    var s = fd.scroll.children[i];
+    if (s && feedActive !== i) { fd.scroll.scrollTop = s.offsetTop; feedActivate(i); }
+    for (var k = 0; k < fd.scroll.children.length; k++) paintBm(k);
+  }
+  fd.scroll.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-act]");
+    if (!b) return;
+    var i = +b.closest(".slide").getAttribute("data-i"), e = L.words[i], act = b.getAttribute("data-act");
+    if (act === "say") say(false, e);
+    else if (act === "slow") say(true, e);
+    else if (act === "spell") spellAloud(e.w);
+    else if (act === "bm") { if (has(bm, e.w)) delete bm[e.w]; else bm[e.w] = 1; saveBm(); paintBm(i); }
+  });
+  fd.start.addEventListener("click", function () {
+    unlockSpeech();
+    fd.start.hidden = true;
+    var e = L && L.words[feedActive];
+    if (e) say(false, e);
+  });
+  fd.sound.addEventListener("click", function () {
+    autoSay = !autoSay;
+    try { localStorage.setItem(AUTO_KEY, autoSay ? "1" : "0"); } catch (e) {}
+    renderFeed();
+    if (autoSay && L.words[feedActive]) say(false, L.words[feedActive]);
+  });
+  fd.list.addEventListener("click", function () { openLists(); });
+  fd.gear.addEventListener("click", function () { openVoice(); });
+  document.addEventListener("keydown", function (e) {
+    if (mode !== "feed" || anySheetOpen()) return;
+    var a = document.activeElement;
+    if (a && a !== document.body && a !== fd.scroll) return;
+    var h = fd.scroll.clientHeight;
+    if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); fd.scroll.scrollBy({ top: h, behavior: "smooth" }); }
+    else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); fd.scroll.scrollBy({ top: -h, behavior: "smooth" }); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (L.words[feedActive]) say(false, L.words[feedActive]); }
   });
 
   // ---- events ----
@@ -1390,7 +1576,7 @@
     L = usable.filter(function (l) { return l.id === lastId; })[0] || usable[0];
     S = readState(L);
     readBm();
-    document.body.classList.toggle("cards", mode === "cards");
+    applyModeClass();
     render();
   }
 

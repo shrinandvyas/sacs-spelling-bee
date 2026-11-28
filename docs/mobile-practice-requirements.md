@@ -63,8 +63,15 @@ Provide a simple, child-friendly spelling-practice experience for the Scripps Sc
 - Show the phonetic spelling, part of speech and a blanked example sentence; "Use in a sentence" speaks the sentence then the word.
 - After answering, "Hear it spelled" reads the letters aloud and a wrong answer highlights the letters that differ.
 
-## Flashcard mode (default)
+## Flashcard mode
 
 - Each card's front shows a speaker button, part of speech, phonetic spelling, definition, origin (when known) and an example sentence with the word blanked out.
 - Double-tapping the card (or Show word / Space / Enter) reveals the word; double-tap again returns to the clues. Swipe or use Back/Next to move between cards.
 - Cards can be bookmarked per list, with a Bookmarked filter. "Typing practice" (or the menu button) switches to the type-the-spelling mode, which is still available.
+
+## Scroll mode (default)
+
+- One word per screen, spelled correctly in large type, with part of speech, plain respelling, definition and an example sentence with the word highlighted.
+- Swipe up for the next word (scroll-snap, like a social media feed). Side buttons: Hear it, Slowly, Spell it, Save (bookmark).
+- "Auto-say" speaks each word as it settles on screen, after a first "Tap to start with sound" (phones need one tap before audio can play).
+- The menu button switches between Scroll, Flashcards and Typing practice.
