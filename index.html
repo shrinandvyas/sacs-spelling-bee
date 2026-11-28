@@ -354,10 +354,21 @@
   }
   function okIn(map, e) { return has(map, e.w) && e.ok.indexOf(norm(map[e.w])) !== -1; }
 
-  // One word per line. "fertilizer | fertiliser" = both spellings accepted, the first is spoken.
-  // "piñata = pin-yah-ta" = the text after = is spoken instead (for words the voice gets wrong).
   var PRON = {};   // from pronunciations.txt: word -> respelling
   function parsePron(text) {
+    text.split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      var eq = line.indexOf("=");
+      if (!line || line.charAt(0) === "#" || eq < 1) return;
+      var w = line.slice(0, eq).trim(), v = line.slice(eq + 1).trim();
+      if (w && v) PRON[w] = v;
+    });
+  }
+
+  // One word per line. "fertilizer | fertiliser" = both spellings accepted, the first is spoken.
+  // "piñata = pin yah tuh" = the text after = is spoken instead (for words the voice gets wrong).
+  function parseList(text) {
+    var out = [], seen = {};
     text.split(/\r?\n/).forEach(function (line) {
       line = line.trim();
       if (!line || line.charAt(0) === "#") return;
