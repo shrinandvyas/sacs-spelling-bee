@@ -62,3 +62,9 @@ Provide a simple, child-friendly spelling-practice experience for the Scripps Sc
 - `pronunciations.txt` (or `word = respelling` in a list file) overrides what the computer voice says for words it mispronounces.
 - Show the phonetic spelling, part of speech and a blanked example sentence; "Use in a sentence" speaks the sentence then the word.
 - After answering, "Hear it spelled" reads the letters aloud and a wrong answer highlights the letters that differ.
+
+## Flashcard mode (default)
+
+- Each card's front shows a speaker button, part of speech, phonetic spelling, definition, origin (when known) and an example sentence with the word blanked out.
+- Double-tapping the card (or Show word / Space / Enter) reveals the word; double-tap again returns to the clues. Swipe or use Back/Next to move between cards.
+- Cards can be bookmarked per list, with a Bookmarked filter. "Typing practice" (or the menu button) switches to the type-the-spelling mode, which is still available.

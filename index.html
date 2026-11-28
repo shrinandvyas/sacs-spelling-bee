@@ -178,7 +178,66 @@
   .set .row label { flex: 1; font-weight: 500; }
   .set input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--honey-deep); }
   .set .small { font-size: .85rem; color: var(--muted); }
+  /* ---- Flashcard mode ---- */
+  body.cards .top, body.cards main, body.cards .bottom { display: none; }
+  .deck { flex: 1; min-height: 0; display: none; flex-direction: column; background: #ffd21a; color: #20284a; }
+  body.cards .deck { display: flex; }
+  .dhead { background: #2f42d9; color: #fff; padding: 12px 18px 10px; }
+  .dhead-in { max-width: 560px; margin: 0 auto; }
+  .drow { display: flex; align-items: center; gap: 12px; }
+  .dcount { font-size: 1.9rem; font-weight: 700; line-height: 1; min-width: 4.2ch; }
+  .dbar { flex: 1; height: 16px; background: #e4e6ee; border-radius: 99px; overflow: hidden; }
+  .dbar > div { height: 100%; width: 0; background: #ffc233; border-radius: 99px; transition: width .3s ease; }
+  .dgear { width: 44px; height: 44px; border: 0; border-radius: 10px; background: #f08a1c; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #b9650a; display: grid; place-items: center; flex: none; }
+  .dgear svg { width: 24px; height: 24px; }
+  .dgear:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9650a; }
+  .dlist { margin-top: 8px; background: none; border: 0; color: #fff; font: inherit; font-weight: 500; font-size: .95rem; padding: 2px 0; cursor: pointer; text-align: left; max-width: 100%; }
+  .dlist span { overflow-wrap: anywhere; }
+  .dstage {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104'%3E%3Cpath d='M30 0h60l30 52-30 52H30L0 52z' fill='none' stroke='%23e0a800' stroke-opacity='.35' stroke-width='3'/%3E%3C/svg%3E");
+    background-size: 150px 130px;
+  }
+  .fcard {
+    width: 100%; max-width: 480px; flex: 0 1 auto; min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+    background: #fff; color: #20284a; border-radius: 22px; box-shadow: 0 8px 0 #c9ccd8;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer;
+  }
+  .fcard:focus-visible { outline: 3px solid #2f42d9; outline-offset: 3px; }
+  .face { padding: 18px 20px 14px; display: flex; flex-direction: column; align-items: center; animation: pop .22s ease-out; }
+  .face.back { min-height: min(52vh, 340px); justify-content: center; text-align: center; gap: 14px; }
+  @keyframes pop { from { transform: scale(.97); opacity: .4; } to { transform: none; opacity: 1; } }
+  .hex { width: 92px; height: 92px; border: 0; background: none; padding: 0; cursor: pointer; }
+  .hex svg { width: 100%; height: 100%; }
+  .hex.speaking { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  .dmeta { margin-top: 6px; font-size: 1.15rem; color: #3b4468; text-align: center; }
+  .dmeta i { margin-right: 8px; }
+  .dmeta .sep { margin: 0 8px; }
+  .dslow { margin-top: 6px; font: inherit; font-weight: 600; font-size: .9rem; padding: 4px 14px; border-radius: 99px; border: 2px solid #d5d9e8; background: #fff; color: #2f42d9; cursor: pointer; }
+  .dsec { width: 100%; margin-top: 14px; }
+  .dsec h3 { margin: 0 0 4px; font-size: .95rem; font-weight: 700; letter-spacing: .03em; color: #4a5680; }
+  .dsec p { margin: 0; font-size: 1.1rem; line-height: 1.4; }
+  .dex { width: 100%; margin-top: 14px; padding-top: 12px; border-top: 2px solid #d5d9e8; font-size: 1.05rem; line-height: 1.4; }
+  .dex button { margin-left: 6px; }
+  .dbm { margin-top: 12px; font: inherit; font-weight: 700; font-size: 1.1rem; color: #2f42d9; background: none; border: 0; cursor: pointer; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px; }
+  .dbm svg { width: 18px; height: 18px; }
+  .dbm.on svg { fill: currentColor; }
+  .bigword { font-size: clamp(2rem, 10vw, 3.2rem); font-weight: 700; overflow-wrap: anywhere; line-height: 1.15; }
+  .dspellout { font: inherit; font-weight: 600; font-size: .95rem; padding: 5px 16px; border-radius: 99px; border: 2px solid #d5d9e8; background: #fff; color: #2f42d9; cursor: pointer; }
+  .dhint { color: #5c4a00; font-size: .9rem; text-align: center; }
+  .dfoot { background: rgba(255,255,255,.9); padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .dfoot-in { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .dnav { display: flex; gap: 10px; }
+  .dnav button { flex: 1; font: inherit; font-weight: 600; font-size: 1.05rem; padding: 12px; border-radius: 14px; border: 2px solid #cfd4e6; background: #fff; color: #20284a; cursor: pointer; }
+  .dnav button.go { background: #2f42d9; border-color: #2f42d9; color: #fff; }
+  .dnav button:disabled { opacity: .35; cursor: default; }
+  .dlinks { display: flex; justify-content: space-between; gap: 8px; }
+  .dlinks button { font: inherit; font-size: .9rem; font-weight: 600; background: none; border: 0; color: #2f42d9; cursor: pointer; padding: 4px 2px; }
+  .dlinks button.on { text-decoration: underline; }
+
   @media (prefers-reduced-motion: reduce) {
+    .face, .hex.speaking { animation: none; }
     .speaker.speaking::after { animation: none; opacity: .6; }
     .bar > div, .toast { transition: none; }
     .shake, .sheet { animation: none; }
@@ -256,6 +315,49 @@
     </div>
   </footer>
 
+  <!-- Flashcards -->
+  <section class="deck" id="deck" aria-label="Flashcards">
+    <header class="dhead"><div class="dhead-in">
+      <div class="drow">
+        <div class="dcount" id="dcount" aria-live="polite">0/0</div>
+        <div class="dbar" role="progressbar" aria-label="Progress"><div id="dfill"></div></div>
+        <button class="dgear" id="dgear" type="button" aria-label="Pronunciation and practice settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+      <button class="dlist" id="dlist" type="button" aria-haspopup="dialog"><span id="dlistname">Loading…</span> &#9662;</button>
+    </div></header>
+    <div class="dstage">
+      <div class="fcard" id="fcard" tabindex="0" role="button" aria-label="Flashcard. Double-tap to show or hide the word.">
+        <div class="face front" id="ffront">
+          <button class="hex" id="dspeak" type="button" aria-label="Hear the word">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 90,28 90,72 50,94 10,72 10,28" fill="#fff" stroke="#16182a" stroke-width="5" stroke-linejoin="round"/><polygon points="50,13 84,32 84,68 50,87 16,68 16,32" fill="none" stroke="#ffc233" stroke-width="5" stroke-linejoin="round"/><path d="M33 42h8l10-8v32l-10-8h-8z" fill="#16182a"/><path d="M58 40a14 14 0 0 1 0 20M64 34a22 22 0 0 1 0 32" fill="none" stroke="#16182a" stroke-width="4" stroke-linecap="round"/></svg>
+          </button>
+          <div class="dmeta" id="dmeta"></div>
+          <button class="dslow" id="dslow" type="button">Say it slowly</button>
+          <div class="dsec" id="dorigin" hidden><h3>ORIGIN</h3><p id="dorigintx"></p></div>
+          <div class="dsec" id="ddef"><h3>DEFINITION</h3><p id="ddeftx">Looking it up…</p></div>
+          <div class="dex" id="dex" hidden><span id="dextx"></span> <button class="dslow" id="dsent" type="button">Hear sentence</button></div>
+          <button class="dbm" id="dbm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span id="dbmtx">Add Bookmark</span></button>
+        </div>
+        <div class="face back" id="fback" hidden>
+          <div class="bigword" id="bigword"></div>
+          <button class="dspellout" id="dspell" type="button">Hear it spelled</button>
+        </div>
+      </div>
+      <div class="dhint" id="dhint">Double-tap the card to see the word</div>
+    </div>
+    <footer class="dfoot"><div class="dfoot-in">
+      <div class="dnav">
+        <button id="dback" type="button">Back</button>
+        <button id="dflip" type="button">Show word</button>
+        <button id="dnext" class="go" type="button">Next</button>
+      </div>
+      <div class="dlinks">
+        <button id="dfilter" type="button">Bookmarked (0)</button>
+        <button id="dtype" type="button">Typing practice</button>
+      </div>
+    </div></footer>
+  </section>
+
   <!-- Missed words -->
   <div class="sheet-wrap" id="sheet" hidden>
     <div class="backdrop" data-close="sheet"></div>
@@ -279,6 +381,10 @@
       <div class="sheet-head">
         <h2 id="vsheetTitle">Pronunciation</h2>
         <button class="x" id="closeVsheet" type="button" aria-label="Close">&#10005;</button>
+      </div>
+      <div class="set">
+        <label for="modeSel">Practice style</label>
+        <select id="modeSel"><option value="cards">Flashcards (double-tap to reveal)</option><option value="type">Type the spelling</option></select>
       </div>
       <div class="set">
         <div class="row">
@@ -482,9 +588,10 @@
     return t.length > n ? t.slice(0, n - 3).replace(/\s+\S*$/, "") + "…" : t;
   }
   function parseInfo(data) {
-    var out = { def: "", pos: "", ex: "", ph: "", audio: "" }, fallbackAudio = "";
+    var out = { def: "", pos: "", ex: "", ph: "", audio: "", origin: "" }, fallbackAudio = "";
     (Array.isArray(data) ? data : []).forEach(function (entry) {
       if (!out.ph && entry.phonetic) out.ph = entry.phonetic;
+      if (!out.origin && entry.origin) out.origin = clip(entry.origin, 160);
       (entry.phonetics || []).forEach(function (p) {
         if (!out.ph && p.text) out.ph = p.text;
         if (p.audio) {
@@ -674,8 +781,8 @@
     speakWord(slow, entry);
   }
   // Sentence, then the word again, like a real bee.
-  function saySentence() {
-    var e = cur(), p = e && info[e.w];
+  function saySentence(entry) {
+    var e = entry || cur(), p = e && info[e.w];
     if (!p || !p.ex || !canSpeak) return;
     unlockSpeech();
     stopAll();
@@ -714,6 +821,7 @@
   // ---- render ----
   function render() {
     if (!L) return;
+    if (mode === "cards") { els.listname.textContent = L.title; renderCards(); return; }
     els.listname.textContent = L.title;
     var T = total();
     if (!T) {
@@ -790,6 +898,7 @@
   }
 
   function focusAnswer() {
+    if (mode === "cards") return;
     if (els.answer.disabled) return;
     try { els.answer.focus({ preventScroll: true }); } catch (e) {}
   }
@@ -941,6 +1050,7 @@
     if (l === L) return;
     L = l;
     S = readState(L);
+    readBm(); onlyBm = false; flipped = false;
     els.answer.value = "";
     els.toast.classList.remove("show");
     save();
@@ -969,6 +1079,132 @@
     render();
   }
 
+  // ---- flashcard mode ----
+  // Front: sound, meaning, sentence (no spelling). Double-tap the card to show the word.
+  var MODE_KEY = "sbee:mode", BM_PREFIX = "sbee:bm:";
+  var mode = "cards";
+  try { if (localStorage.getItem(MODE_KEY) === "type") mode = "type"; } catch (e) {}
+  var flipped = false, onlyBm = false, bm = {};
+  var dk = {
+    deck: $("deck"), count: $("dcount"), fill: $("dfill"), gear: $("dgear"), list: $("dlist"), listname: $("dlistname"),
+    card: $("fcard"), front: $("ffront"), back: $("fback"), speak: $("dspeak"), slow: $("dslow"), meta: $("dmeta"),
+    origin: $("dorigin"), origintx: $("dorigintx"), deftx: $("ddeftx"), ex: $("dex"), extx: $("dextx"), sent: $("dsent"),
+    bm: $("dbm"), bmtx: $("dbmtx"), word: $("bigword"), spell: $("dspell"), hint: $("dhint"),
+    back2: $("dback"), flip: $("dflip"), next: $("dnext"), filter: $("dfilter"), type: $("dtype"), modeSel: $("modeSel")
+  };
+  function readBm() {
+    bm = {};
+    try { var d = JSON.parse(localStorage.getItem(BM_PREFIX + L.id)); if (d && typeof d === "object") bm = d; } catch (e) {}
+  }
+  function saveBm() { try { localStorage.setItem(BM_PREFIX + L.id, JSON.stringify(bm)); } catch (e) {} }
+  function bmCount() { return L.words.filter(function (e) { return has(bm, e.w); }).length; }
+  function deckWords() {
+    if (onlyBm) { var f = L.words.filter(function (e) { return has(bm, e.w); }); if (f.length) return f; onlyBm = false; }
+    return L.words;
+  }
+  function deckPos(d) {
+    for (var i = 0; i < d.length; i++) if (d[i].w === S.cur) return i;
+    return 0;
+  }
+  function cardEntry() { var d = deckWords(); return d[deckPos(d)]; }
+
+  function paintCard(e, p, loading) {
+    var bits = [];
+    if (p && p.pos) bits.push("<i></i>");
+    dk.meta.textContent = "";
+    if (p && p.pos) { var i1 = document.createElement("i"); i1.textContent = p.pos; dk.meta.appendChild(i1); }
+    if (p && p.pos && p.ph) { var sp = document.createElement("span"); sp.className = "sep"; sp.textContent = "|"; dk.meta.appendChild(sp); }
+    if (p && p.ph) dk.meta.appendChild(document.createTextNode(p.ph));
+    dk.origin.hidden = !(p && p.origin);
+    dk.origintx.textContent = p && p.origin ? p.origin : "";
+    dk.deftx.textContent = p && p.def ? p.def : (loading ? "Looking it up…" : "A short definition is unavailable right now.");
+    dk.ex.hidden = !(p && p.ex);
+    dk.extx.textContent = p && p.ex ? blank(p.ex, e.w) : "";
+  }
+  function renderCards() {
+    var d = deckWords(), T = d.length;
+    dk.listname.textContent = L.title + (onlyBm ? " (bookmarks)" : "");
+    if (!T) { dk.count.textContent = "0/0"; dk.fill.style.width = "0%"; dk.deftx.textContent = "This list has no words yet."; return; }
+    var p = deckPos(d), e = d[p];
+    S.cur = e.w;
+    dk.count.textContent = (p + 1) + "/" + T;
+    dk.fill.style.width = ((p + 1) / T * 100) + "%";
+    dk.front.hidden = flipped;
+    dk.back.hidden = !flipped;
+    dk.word.textContent = e.w;
+    dk.hint.textContent = flipped ? "Double-tap the card to see the clues again" : "Double-tap the card to see the word";
+    dk.flip.textContent = flipped ? "Show clues" : "Show word";
+    dk.back2.disabled = p === 0;
+    dk.next.disabled = p === T - 1;
+    var on = has(bm, e.w);
+    dk.bm.classList.toggle("on", on);
+    dk.bmtx.textContent = on ? "Bookmarked" : "Add Bookmark";
+    dk.filter.textContent = "Bookmarked (" + bmCount() + ")";
+    dk.filter.classList.toggle("on", onlyBm);
+    dk.card.scrollTop = 0;
+    var request = ++infoRequest;
+    paintCard(e, info[e.w] || null, !info[e.w]);
+    if (!info[e.w]) getInfo(e.w).then(function (q) { if (request === infoRequest) paintCard(e, q, false); });
+    for (var k = 1; k <= 3; k++) { var n = d[p + k]; if (n && !info[n.w]) getInfo(n.w); }
+  }
+  function moveCard(delta, speak) {
+    var d = deckWords(), p = deckPos(d) + delta;
+    if (p < 0 || p >= d.length) return;
+    S.cur = d[p].w;
+    flipped = false;
+    save();
+    renderCards();
+    if (speak) say(false, d[p]);
+  }
+  function flipCard() { flipped = !flipped; renderCards(); }
+  function setMode(m) {
+    mode = m;
+    try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+    document.body.classList.toggle("cards", m === "cards");
+    if (dk.modeSel) dk.modeSel.value = m;
+    stopAll();
+    if (L) render();
+    if (m === "type") focusAnswer();
+  }
+  var tapAt = 0, tapX = 0, tapY = 0, downX = 0, downY = 0;
+  dk.card.addEventListener("pointerdown", function (ev) { downX = ev.clientX; downY = ev.clientY; });
+  dk.card.addEventListener("pointerup", function (ev) {
+    if (ev.target.closest && ev.target.closest("button")) return;
+    var dx = ev.clientX - downX, dy = ev.clientY - downY;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 50) { tapAt = 0; moveCard(dx < 0 ? 1 : -1, true); return; }   // swipe
+    var now = Date.now();
+    if (now - tapAt < 400 && Math.abs(ev.clientX - tapX) < 40 && Math.abs(ev.clientY - tapY) < 40) { tapAt = 0; flipCard(); }
+    else { tapAt = now; tapX = ev.clientX; tapY = ev.clientY; }
+  });
+  dk.speak.addEventListener("click", function () { say(false, cardEntry()); });
+  dk.slow.addEventListener("click", function () { say(true, cardEntry()); });
+  dk.sent.addEventListener("click", function () { var e = cardEntry(), p = e && info[e.w]; if (p && p.ex) saySentence(e); });
+  dk.spell.addEventListener("click", function () { var e = cardEntry(); if (e) spellAloud(e.w); });
+  dk.bm.addEventListener("click", function () {
+    var e = cardEntry(); if (!e) return;
+    if (has(bm, e.w)) delete bm[e.w]; else bm[e.w] = 1;
+    saveBm(); renderCards();
+  });
+  dk.filter.addEventListener("click", function () {
+    if (!onlyBm && !bmCount()) { dk.hint.textContent = "Tap Add Bookmark on a card to save it here"; return; }
+    onlyBm = !onlyBm; flipped = false; renderCards();
+  });
+  dk.back2.addEventListener("click", function () { moveCard(-1, true); });
+  dk.next.addEventListener("click", function () { moveCard(1, true); });
+  dk.flip.addEventListener("click", flipCard);
+  dk.type.addEventListener("click", function () { setMode("type"); });
+  dk.list.addEventListener("click", function () { openLists(); });
+  dk.gear.addEventListener("click", function () { openVoice(); });
+  if (dk.modeSel) dk.modeSel.addEventListener("change", function () { setMode(dk.modeSel.value); });
+  document.addEventListener("keydown", function (e) {
+    if (mode !== "cards" || anySheetOpen()) return;
+    var a = document.activeElement;
+    if (a && a !== document.body && a !== dk.card) return;
+    if (e.key === "ArrowRight") moveCard(1, true);
+    else if (e.key === "ArrowLeft") moveCard(-1, true);
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+  });
+
   // ---- events ----
   document.addEventListener("pointerdown", unlockSpeech, { once: true, passive: true });
   document.addEventListener("touchend", unlockSpeech, { once: true, passive: true });
@@ -979,14 +1215,16 @@
   }
   els.answer.addEventListener("focus", function () { setTimeout(updateViewport, 0); });
   els.answer.addEventListener("blur", function () { setTimeout(updateViewport, 0); });
-  els.gear.addEventListener("click", function () {
+  function openVoice() {
     els.sheet.hidden = true; els.lsheet.hidden = true;
     els.prefRec.checked = preferRecording;
     els.rateSel.value = String(baseRate);
     if (!els.rateSel.value) els.rateSel.value = "0.85";
+    if (dk.modeSel) dk.modeSel.value = mode;
     els.vsheet.hidden = false;
     els.closeVsheet.focus();
-  });
+  }
+  els.gear.addEventListener("click", openVoice);
   els.closeVsheet.addEventListener("click", closeSheets);
   els.prefRec.addEventListener("change", function () {
     preferRecording = els.prefRec.checked;
@@ -1077,6 +1315,8 @@
     try { lastId = localStorage.getItem(LAST_KEY); } catch (e) {}
     L = usable.filter(function (l) { return l.id === lastId; })[0] || usable[0];
     S = readState(L);
+    readBm();
+    document.body.classList.toggle("cards", mode === "cards");
     render();
   }
 
