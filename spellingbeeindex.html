@@ -575,6 +575,77 @@
     });
   }
 
+  // ---- turn dictionary IPA (like /ˈɹɛɡəlɪθ/) into a plain respelling (REG-uh-lith) ----
+  var IPA_V = {
+    "aɪ": "eye", "aʊ": "ow", "ɔɪ": "oy", "eɪ": "ay", "oʊ": "oh", "əʊ": "oh", "ɪə": "eer", "eə": "air", "ʊə": "oor", "ɛə": "air",
+    "i": "ee", "ɪ": "ih", "ɛ": "eh", "e": "eh", "æ": "a", "ɑ": "ah", "ɒ": "ah", "ɔ": "aw", "ʌ": "uh", "ə": "uh", "ɐ": "uh",
+    "ɚ": "er", "ɝ": "er", "ɜ": "er", "ʊ": "oo", "u": "oo", "ɨ": "ih", "ᵻ": "ih", "ᵿ": "oo", "a": "ah", "o": "oh", "ɵ": "oh", "ɘ": "uh", "y": "ee"
+  };
+  var IPA_SHORT = { "ɪ": 1, "ɛ": 1, "æ": 1, "ʌ": 1, "ʊ": 1, "ɒ": 1, "ɐ": 1, "ᵻ": 1 };
+  var IPA_CLOSED = { "ɪ": "i", "ɛ": "e", "e": "e", "ʌ": "u", "ᵻ": "i" };
+  var IPA_RV = { "ɑ": "ar", "ɔ": "or", "ɒ": "or", "ɛ": "air", "e": "air", "ɪ": "eer", "i": "eer", "ʊ": "oor", "ʌ": "er", "ə": "er", "æ": "air" };
+  var IPA_C = {
+    "tʃ": "ch", "dʒ": "j", "ʃ": "sh", "ʒ": "zh", "θ": "th", "ð": "th", "ŋ": "ng", "j": "y", "ɹ": "r", "ɾ": "t", "ɡ": "g", "ɫ": "l",
+    "x": "k", "ʍ": "w", "ʔ": "", "ɲ": "ny", "ç": "h", "χ": "k", "ɬ": "l", "ʁ": "r", "ɻ": "r", "ɣ": "g", "β": "b", "ɸ": "f"
+  };
+  function respell(ipa) {
+    if (!ipa) return "";
+    var t = String(ipa).split(/[,;]| or /)[0];
+    t = t.replace(/[\/\[\]()͡ʰʲ̯̃]/g, "").replace(/([nlmɹ])̩/g, "ə$1").replace(/̩/g, "").replace(/[\s.]+/g, ".");
+    var toks = t.match(/tʃ|dʒ|aɪ|aʊ|ɔɪ|eɪ|oʊ|əʊ|ɪə|eə|ʊə|ɛə|[ˈˌ.]|[^\s]ː?/g) || [];
+    var seq = [], i, k;
+    for (i = 0; i < toks.length; i++) {
+      k = toks[i].replace("ː", "");
+      if (k === "ˈ") seq.push({ t: "m", n: 1 });
+      else if (k === "ˌ") seq.push({ t: "m", n: 2 });
+      else if (k === ".") seq.push({ t: "b" });
+      else if (has(IPA_V, k)) seq.push({ t: "v", k: k, s: IPA_V[k] });
+      else if (has(IPA_C, k)) seq.push({ t: "c", k: k, s: IPA_C[k] });
+      else if (/^[a-z]$/.test(k)) seq.push({ t: "c", k: k, s: k });
+      else return "";   // a symbol we can't turn into plain letters
+    }
+    var nuc = [];
+    seq.forEach(function (x, ix) { if (x.t === "v") nuc.push(ix); });
+    if (!nuc.length) return "";
+    var syl = nuc.map(function (ix) { return { v: seq[ix], on: [], co: [], st: 0 }; });
+    var ONS1 = { p: 1, b: 1, t: 1, d: 1, k: 1, "ɡ": 1, g: 1, f: 1, "θ": 1, "ʃ": 1, v: 1 }, ONS2 = { "ɹ": 1, r: 1, l: 1, w: 1, "j": 1 };
+    // before the first vowel
+    seq.slice(0, nuc[0]).forEach(function (x) { if (x.t === "m") syl[0].st = x.n; else if (x.t === "c") syl[0].on.push(x); });
+    // between vowels
+    for (i = 0; i < nuc.length - 1; i++) {
+      var run = seq.slice(nuc[i] + 1, nuc[i + 1]), L = syl[i], R = syl[i + 1], cons = [], cut = -1, j;
+      for (j = 0; j < run.length; j++) if (run[j].t !== "c") { cut = j; break; }
+      if (cut >= 0) {
+        run.slice(0, cut).forEach(function (x) { L.co.push(x); });
+        run.slice(cut).forEach(function (x) { if (x.t === "m") R.st = x.n; else if (x.t === "c") R.on.push(x); });
+      } else {
+        cons = run.slice();
+        var take = 0;
+        if (cons.length) {
+          take = 1;
+          var last = cons[cons.length - 1], prev = cons[cons.length - 2];
+          if (prev && has(ONS2, last.k) && has(ONS1, prev.k)) take = 2;
+          if (cons.length > take && cons[cons.length - take - 1].k === "s") take++;
+          if (cons.length === 1 && L.st && has(IPA_SHORT, L.v.k)) take = 0;   // "REG-uh", not "RE-guh"
+        }
+        cons.slice(0, cons.length - take).forEach(function (x) { L.co.push(x); });
+        cons.slice(cons.length - take).forEach(function (x) { R.on.push(x); });
+      }
+    }
+    // after the last vowel
+    seq.slice(nuc[nuc.length - 1] + 1).forEach(function (x) { if (x.t === "c") syl[syl.length - 1].co.push(x); });
+    var anyStress = syl.some(function (s) { return s.st === 1; }) || syl.length === 1;
+    var out = syl.map(function (s) {
+      var v = s.v.s, co = s.co.slice();
+      if (v === "eye" && s.on.length) v = "y";
+      if (co.length && (co[0].k === "ɹ" || co[0].k === "r") && has(IPA_RV, s.v.k)) { v = IPA_RV[s.v.k]; co.shift(); }
+      else if (co.length && has(IPA_CLOSED, s.v.k)) v = IPA_CLOSED[s.v.k];
+      var str = s.on.map(function (x) { return x.s; }).join("") + v + co.map(function (x) { return x.s; }).join("");
+      return (s.st === 1 || (syl.length === 1)) && anyStress ? str.toUpperCase() : str;
+    });
+    return out.join("-");
+  }
+
   // ---- word info: meaning, example sentence, phonetics and a real recording ----
   // Looked up once per word, then kept on the device. A separate request keeps the lists small.
   var INFO_KEY = "sbee:info:v2";
@@ -643,8 +714,9 @@
     }
     if (p && p.ex) { var eg = document.createElement("span"); eg.className = "eg"; eg.textContent = "Example: " + blank(p.ex, entry.w); els.meaning.appendChild(eg); }
     els.sentence.hidden = !(p && p.ex);
-    els.phon.hidden = !(p && p.ph);
-    els.phon.textContent = p && p.ph ? "Sounds like " + p.ph : "";
+    var sounds = p ? respell(p.ph) : "";
+    els.phon.hidden = !sounds;
+    els.phon.textContent = sounds ? "Sounds like " + sounds : "";
   }
   function showMeaning(entry) {
     if (!entry) { els.meaning.hidden = true; els.sentence.hidden = true; els.phon.hidden = true; return; }
@@ -1113,8 +1185,9 @@
     if (p && p.pos) bits.push("<i></i>");
     dk.meta.textContent = "";
     if (p && p.pos) { var i1 = document.createElement("i"); i1.textContent = p.pos; dk.meta.appendChild(i1); }
-    if (p && p.pos && p.ph) { var sp = document.createElement("span"); sp.className = "sep"; sp.textContent = "|"; dk.meta.appendChild(sp); }
-    if (p && p.ph) dk.meta.appendChild(document.createTextNode(p.ph));
+    var sounds = p ? respell(p.ph) : "";
+    if (p && p.pos && sounds) { var sp = document.createElement("span"); sp.className = "sep"; sp.textContent = "|"; dk.meta.appendChild(sp); }
+    if (sounds) dk.meta.appendChild(document.createTextNode("/ " + sounds + " /"));
     dk.origin.hidden = !(p && p.origin);
     dk.origintx.textContent = p && p.origin ? p.origin : "";
     dk.deftx.textContent = p && p.def ? p.def : (loading ? "Looking it up…" : "A short definition is unavailable right now.");
