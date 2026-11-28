@@ -274,6 +274,9 @@
   .fcount { font-weight: 700; font-size: 1.05rem; }
   .fsound { font: inherit; font-size: .85rem; font-weight: 600; color: #fff; background: rgba(255,255,255,.18); border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; }
   .fstart { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(22,24,42,.55); border: 0; width: 100%; cursor: pointer; font: inherit; }
+  .slide.fend { padding-right: 22px; text-align: center; }
+  .fend-btn { margin-top: 18px; font: inherit; font-weight: 700; font-size: 1.15rem; padding: 14px 22px; border-radius: 16px; border: 0; background: #2f42d9; color: #fff; cursor: pointer; box-shadow: 0 5px 0 #1d2a99; }
+  .fend-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d2a99; }
   .fstart span { background: #fff; color: #20284a; font-size: 1.2rem; font-weight: 700; padding: 16px 26px; border-radius: 18px; box-shadow: 0 6px 0 #c9ccd8; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -443,7 +446,7 @@
           <label for="prefRec">Use real recordings when available</label>
           <input type="checkbox" id="prefRec" checked>
         </div>
-        <div class="small">Recorded American voices are usually clearer than a computer voice. Words without an American recording use the American computer voice below.</div>
+        <div class="small">Recorded American voices are usually clearer than a computer voice. Words without an American recording use the American computer voice below. Recordings come from Wiktionary and Wikimedia Commons contributors (CC BY-SA).</div>
       </div>
       <div class="set" id="voicebox">
         <label for="voiceSel">Computer voice</label>
@@ -513,6 +516,7 @@
   function okIn(map, e) { return has(map, e.w) && e.ok.indexOf(norm(map[e.w])) !== -1; }
 
   var PRON = {};   // from pronunciations.txt: word -> respelling
+  var AUDIO = {};  // from audio.json: word -> American recording (checked ahead of time, so it plays on the first tap)
   function parsePron(text) {
     text.split(/\r?\n/).forEach(function (line) {
       line = line.trim();
@@ -891,7 +895,7 @@
     audioEl.defaultPlaybackRate = audioEl.playbackRate = slow ? 0.6 : 1;
     audioEl.onplaying = function () { setSpeaking(true); };
     audioEl.onended = function () { setSpeaking(false); };
-    audioEl.onerror = function () { setSpeaking(false); if (info[entry.w]) info[entry.w].audio = ""; speakWord(slow, entry); };
+    audioEl.onerror = function () { setSpeaking(false); delete AUDIO[entry.w]; if (info[entry.w]) info[entry.w].audio = ""; speakWord(slow, entry); };
     var p = audioEl.play();
     if (p && p.catch) p.catch(function () { setSpeaking(false); speakWord(slow, entry); });
   }
@@ -901,8 +905,8 @@
     if (!entry) return;
     unlockSpeech();
     stopAll();
-    var p = info[entry.w];
-    if (preferRecording && !forceVoice && audioEl && p && p.audio) { playRecording(p.audio, slow, entry); return; }
+    var p = info[entry.w], url = (has(AUDIO, entry.w) && AUDIO[entry.w]) || (p && p.audio);
+    if (preferRecording && !forceVoice && audioEl && url) { playRecording(url, slow, entry); return; }
     speakWord(slow, entry);
   }
   // Sentence, then the word again, like a real bee.
@@ -1376,12 +1380,26 @@
       s.querySelector(".sl-word").textContent = e.w;
       fd.scroll.appendChild(s);
     });
+    // Last screen: a quick way back to the first word.
+    var end = document.createElement("article");
+    end.className = "slide fend";
+    end.innerHTML = '<div class="sl-in"><h2 class="sl-word">All done!</h2><div class="sl-def"></div>' +
+      '<button type="button" class="fend-btn" data-act="restart">Start over from word 1</button></div>';
+    end.querySelector(".sl-def").textContent = "You've scrolled through all " + L.words.length + " words in " + L.title + ".";
+    fd.scroll.appendChild(end);
+  }
+  function feedRestart() {
+    fd.scroll.scrollTop = 0;   // jump, don't animate past every word
+    feedActive = -1;
+    feedActivate(0);
   }
   // Every slide is exactly one screen tall, so the scroll position says which word is showing.
   var feedSettle = 0;
   function feedCheck() {
     if (mode !== "feed" || !L || !fd.scroll.clientHeight) return;
-    feedActivate(Math.round(fd.scroll.scrollTop / fd.scroll.clientHeight));
+    var i = Math.round(fd.scroll.scrollTop / fd.scroll.clientHeight);
+    if (i >= L.words.length) { fd.count.textContent = L.words.length + "/" + L.words.length; return; }   // the "All done" screen
+    feedActivate(i);
   }
   fd.scroll.addEventListener("scroll", function () {
     // Update the counter as it moves; speak only once the swipe has settled on a word.
@@ -1435,6 +1453,7 @@
   fd.scroll.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-act]");
     if (!b) return;
+    if (b.getAttribute("data-act") === "restart") { feedRestart(); return; }
     var i = +b.closest(".slide").getAttribute("data-i"), e = L.words[i], act = b.getAttribute("data-act");
     if (act === "say") say(false, e);
     else if (act === "slow") say(true, e);
@@ -1556,7 +1575,7 @@
     });
   }
   function loadLists() {
-    return fetchText("pronunciations.txt").then(parsePron, function () {}).then(function () { return fetchText("lists.json"); }).then(function (txt) {
+    return fetchText("pronunciations.txt").then(parsePron, function () {}).then(function () { return fetchText("audio.json").then(function (t) { try { AUDIO = JSON.parse(t).words || {}; } catch (e) {} }, function () {}); }).then(function () { return fetchText("lists.json"); }).then(function (txt) {
       var m = JSON.parse(txt);
       var metas = (Array.isArray(m) ? m : m.lists) || [];
       metas = metas.filter(function (x) { return x && x.id && x.title && x.file; });
