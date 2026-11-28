@@ -391,7 +391,7 @@
           <label for="prefRec">Use real recordings when available</label>
           <input type="checkbox" id="prefRec" checked>
         </div>
-        <div class="small">Recorded human voices (US English) are usually clearer than a computer voice. Words without a recording use the voice below.</div>
+        <div class="small">Recorded American voices are usually clearer than a computer voice. Words without an American recording use the American computer voice below.</div>
       </div>
       <div class="set" id="voicebox">
         <label for="voiceSel">Computer voice</label>
@@ -648,7 +648,7 @@
 
   // ---- word info: meaning, example sentence, phonetics and a real recording ----
   // Looked up once per word, then kept on the device. A separate request keeps the lists small.
-  var INFO_KEY = "sbee:info:v2";
+  var INFO_KEY = "sbee:info:v3";   // v3: American recordings only
   var info = {};
   var infoWaiting = {};
   var infoRequest = 0;
@@ -659,15 +659,15 @@
     return t.length > n ? t.slice(0, n - 3).replace(/\s+\S*$/, "") + "…" : t;
   }
   function parseInfo(data) {
-    var out = { def: "", pos: "", ex: "", ph: "", audio: "", origin: "" }, fallbackAudio = "";
+    var out = { def: "", pos: "", ex: "", ph: "", audio: "", origin: "" };
     (Array.isArray(data) ? data : []).forEach(function (entry) {
       if (!out.ph && entry.phonetic) out.ph = entry.phonetic;
       if (!out.origin && entry.origin) out.origin = clip(entry.origin, 160);
       (entry.phonetics || []).forEach(function (p) {
         if (!out.ph && p.text) out.ph = p.text;
         if (p.audio) {
-          if (/-us\.|\/us\/|_us_|-us-/i.test(p.audio)) { if (!out.audio) out.audio = p.audio; }
-          else if (!/-(uk|au)\.|\/(uk|au)\//i.test(p.audio) && !fallbackAudio) fallbackAudio = p.audio;
+          // American recordings only; British and Australian ones are skipped so the American voice is used instead.
+          if (/-us\.|\/us\/|_us_|-us-/i.test(p.audio) && !out.audio) out.audio = p.audio;
         }
       });
       (entry.meanings || []).forEach(function (m) {
@@ -678,7 +678,6 @@
         });
       });
     });
-    if (!out.audio) out.audio = fallbackAudio;
     if (out.audio && out.audio.indexOf("//") === 0) out.audio = "https:" + out.audio;
     return out;
   }
@@ -773,7 +772,9 @@
     if (!canSpeak) return;
     var all = speechSynthesis.getVoices();
     if (!all.length) return;
-    voices = all.filter(function (v) { return /^en/i.test(v.lang); })
+    var english = all.filter(function (v) { return /^en/i.test(v.lang); });
+    var american = english.filter(isUS);
+    voices = (american.length ? american : english)   // American English voices only, when the device has any
                 .sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
     var saved = null;
     try { saved = localStorage.getItem(VOICE_KEY); } catch (e) {}
