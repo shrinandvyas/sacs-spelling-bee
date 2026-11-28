@@ -1,0 +1,56 @@
+# Mobile Spelling Practice Requirements
+
+## Purpose
+
+Provide a simple, child-friendly spelling-practice experience for the Scripps School Spelling Bee lists. A learner hears a word, sees a short meaning for context, types the spelling, and can revisit missed words.
+
+## Supported access
+
+- The public app is served from GitHub Pages at `https://shrinandvyas.github.io/sacs-spelling-bee/`.
+- The primary entry point is `index.html`; `spellingbeeindex.html` is retained as an alternate entry point and must provide the same core mobile experience.
+- Support current iPhone and iPad browsers, including Safari and other browsers using the device's browser engine. The app should continue to work in current desktop browsers.
+- Use HTTPS and work in portrait orientation with device safe areas respected.
+
+## Practice flow
+
+- Load the word lists described by `lists.json`; retain the built-in fifth-grade list as a fallback if files cannot load.
+- Show one prompt at a time without revealing the word itself.
+- Let the learner replay the normal pronunciation and request a slower pronunciation.
+- Check answers case-insensitively and accept alternate spellings defined in the list files.
+- Preserve progress per word list on the device.
+- Let the learner review missed words and run a focused retest.
+
+## Pronunciation requirements
+
+- Use the browser Web Speech API when available.
+- Start speech within a user interaction, without deferring it through a timer, because iPhone and iPad browsers can block delayed speech as autoplay.
+- Warm up speech on the first touch or pointer interaction and resume it when the page returns to the foreground.
+- Keep a visible replay control so the learner can hear the word again after a browser interruption or a failed automatic replay.
+- Show a helpful notice when speech is not supported.
+
+## Meaning requirements
+
+- Display a concise definition beneath the pronunciation controls for the current word, without showing the spelling of the word.
+- Retrieve a meaning from the public dictionary service on first view and cache it in local storage on that device.
+- Keep the meaning brief enough to remain readable while the on-screen keyboard is open.
+- If a definition cannot be retrieved, show a clear, non-blocking unavailable message; practice and pronunciation must continue to work.
+
+## Mobile keyboard requirements
+
+- Use the Visual Viewport API where available to size the app to the visible portion of the screen.
+- When the answer field is focused and the keyboard is open on a narrow display, compact the header and controls so the replay controls, meaning, answer field, and next button remain reachable.
+- Do not zoom the page when the answer field receives focus.
+- Maintain safe-area spacing for devices with a home indicator or notch.
+
+## Data and privacy
+
+- Store only local practice state, voice preference (where available), and cached meanings in the browser's local storage.
+- Do not require sign-in or collect learner information.
+- Word lists remain editable as plain-text files and are selected through `lists.json`.
+
+## Verification before publishing
+
+- Check that each HTML page's script parses successfully.
+- Check for whitespace errors with `git diff --check`.
+- Confirm a representative dictionary lookup returns a definition.
+- Test the published GitHub Pages URL on an iPhone or iPad before the competition, including replay, slow speech, meaning display, typing with the keyboard open, and retesting missed words.

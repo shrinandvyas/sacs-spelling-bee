@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf1ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Spelling Bee Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +42,7 @@
   html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
   *, *::before, *::after { box-sizing: border-box; }
   body {
-    margin: 0; height: 100%;
+    margin: 0; height: 100%; height: var(--app-height, 100dvh); min-height: 100%;
     background: var(--bg); color: var(--ink);
     font-family: "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
     display: flex; flex-direction: column;
@@ -95,6 +98,8 @@
   @keyframes ring { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.12); opacity: 0; } }
   .hint { font-size: 1.05rem; color: var(--muted); margin-top: -4px; }
   .slow { background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 99px; font: inherit; font-weight: 500; padding: 8px 18px; cursor: pointer; }
+  .meaning { width: 100%; max-width: 480px; min-height: 2.8em; padding: 9px 13px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: .98rem; line-height: 1.35; text-align: center; }
+  .meaning strong { color: var(--muted); }
 
   .result { position: relative; min-height: 96px; width: 100%; max-width: 480px; text-align: center; }
   .result .box { border-radius: 16px; padding: 12px 16px; }
@@ -170,6 +175,22 @@
     .speaker svg { width: 56px; height: 56px; }
     main { gap: 10px; }
   }
+  @media (max-width: 700px) {
+    body.keyboard-open .top { padding: 6px 14px 4px; }
+    body.keyboard-open .bar, body.keyboard-open .statusrow { display: none; }
+    body.keyboard-open main { justify-content: flex-start; padding: 6px 14px; gap: 6px; }
+    body.keyboard-open .speaker { width: 72px; height: 72px; box-shadow: 0 4px 0 var(--honey-deep); }
+    body.keyboard-open .speaker svg { width: 36px; height: 36px; }
+    body.keyboard-open .speaker.speaking::after { inset: -5px; border-width: 2px; }
+    body.keyboard-open .hint { margin: 0; font-size: .9rem; }
+    body.keyboard-open .slow { padding: 5px 13px; }
+    body.keyboard-open .meaning { min-height: 0; padding: 6px 10px; font-size: .88rem; }
+    body.keyboard-open .result { min-height: 0; }
+    body.keyboard-open .bottom { padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px)); }
+    body.keyboard-open .bottom-inner { gap: 6px; }
+    body.keyboard-open input[type="text"] { font-size: 1.1rem; padding: 8px 12px; }
+    body.keyboard-open .nav button { padding: 8px; }
+  }
 </style>
 </head>
 <body>
@@ -201,6 +222,7 @@
     </button>
     <div class="hint">Tap to hear the word</div>
     <button class="slow" id="slow" type="button">Say it slowly</button>
+    <div class="meaning" id="meaning" role="status" aria-live="polite" hidden></div>
     <div class="result" aria-live="polite"><div class="toast" id="toast"></div><div id="resultBody"></div></div>
   </main>
 
@@ -275,7 +297,7 @@
     score: $("score"), bar: $("bar"), fill: $("barfill"), status: $("status"),
     speak: $("speak"), slow: $("slow"), result: $("resultBody"), toast: $("toast"),
     answer: $("answer"), back: $("back"), next: $("next"),
-    pos: $("pos"), reset: $("reset"), note: $("note"),
+    pos: $("pos"), reset: $("reset"), note: $("note"), meaning: $("meaning"),
     missed: $("missed"), mlabel: $("mlabel"), mcount: $("mcount"),
     listbtn: $("listbtn"), listname: $("listname"),
     sheet: $("sheet"), closeSheet: $("closeSheet"),
@@ -394,6 +416,46 @@
     });
   }
 
+  // Meanings are looked up once, then kept on the device so changing words is fast.
+  // A separate request keeps the spelling lists small and easy to update.
+  var MEANING_KEY = "sbee:meanings:v1";
+  var meanings = {};
+  var meaningRequest = 0;
+  try { meanings = JSON.parse(localStorage.getItem(MEANING_KEY)) || {}; } catch (e) {}
+  function saveMeanings() { try { localStorage.setItem(MEANING_KEY, JSON.stringify(meanings)); } catch (e) {} }
+  function firstDefinition(data) {
+    var found = "";
+    (Array.isArray(data) ? data : []).some(function (entry) {
+      return (entry.meanings || []).some(function (meaning) {
+        return (meaning.definitions || []).some(function (definition) {
+          if (definition && definition.definition) { found = definition.definition; return true; }
+          return false;
+        });
+      });
+    });
+    found = found.replace(/\s+/g, " ").trim();
+    return found.length > 190 ? found.slice(0, 187).replace(/\s+\S*$/, "") + "…" : found;
+  }
+  function showMeaning(entry) {
+    if (!entry) { els.meaning.hidden = true; return; }
+    var word = entry.w, request = ++meaningRequest;
+    els.meaning.hidden = false;
+    if (meanings[word]) { els.meaning.textContent = "Meaning: " + meanings[word]; return; }
+    els.meaning.textContent = "Meaning: Looking it up…";
+    fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word))
+      .then(function (r) { if (!r.ok) throw new Error("No definition"); return r.json(); })
+      .then(function (data) {
+        var definition = firstDefinition(data);
+        if (!definition) throw new Error("No definition");
+        meanings[word] = definition;
+        saveMeanings();
+        if (request === meaningRequest) els.meaning.textContent = "Meaning: " + definition;
+      })
+      .catch(function () {
+        if (request === meaningRequest) els.meaning.textContent = "Meaning: A short definition is unavailable right now.";
+      });
+  }
+
   // ---- speech ----
   var voice = null;
   var canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -441,22 +503,38 @@
     addNote("This browser can't speak words aloud. Try Chrome or Safari.");
   }
 
-  var speakTimer = null;
+  // iPhone and iPad Safari only permit speech that starts as part of a tap.
+  // Keep the first interaction inside the browser's gesture, then speak words
+  // synchronously instead of waiting for a timer (which Safari may block).
+  var speechUnlocked = false;
+  function unlockSpeech() {
+    if (!canSpeak || speechUnlocked) return;
+    try {
+      var warmup = new SpeechSynthesisUtterance(" ");
+      warmup.volume = 0;
+      warmup.rate = 10;
+      speechSynthesis.speak(warmup);
+      speechSynthesis.cancel();
+      speechSynthesis.resume();
+      speechUnlocked = true;
+    } catch (e) {}
+  }
+
   function say(slow, entry) {
     if (!canSpeak || !L) return;
     entry = entry || cur();
     if (!entry) return;
-    clearTimeout(speakTimer);
+    unlockSpeech();
     speechSynthesis.cancel();
-    speakTimer = setTimeout(function () {
-      var u = new SpeechSynthesisUtterance(entry.say || entry.w);
-      u.lang = "en-US";
-      if (voice) u.voice = voice;
-      u.rate = slow ? 0.5 : 0.85;
-      u.onstart = function () { els.speak.classList.add("speaking"); };
-      u.onend = u.onerror = function () { els.speak.classList.remove("speaking"); };
-      speechSynthesis.speak(u);
-    }, 60);
+    var u = new SpeechSynthesisUtterance(entry.say || entry.w);
+    u.lang = "en-US";
+    if (voice) u.voice = voice;
+    u.rate = slow ? 0.5 : 0.85;
+    u.onstart = function () { els.speak.classList.add("speaking"); };
+    u.onend = u.onerror = function () { els.speak.classList.remove("speaking"); };
+    // Do not defer this call: iOS Safari treats delayed speech as autoplay.
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
   }
 
   // ---- render ----
@@ -474,6 +552,7 @@
       return;
     }
     var rt = !!S.rt, p = pos(), e = cur(), m = amap();
+    showMeaning(e);
     var c = counts(), last = p === T - 1;
     document.body.classList.toggle("retest", rt);
 
@@ -526,6 +605,14 @@
   function focusAnswer() {
     if (els.answer.disabled) return;
     try { els.answer.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function updateViewport() {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    document.documentElement.style.setProperty("--app-height", Math.round(vv.height) + "px");
+    var keyboardOpen = window.innerHeight - vv.height > 140 && document.activeElement === els.answer;
+    document.body.classList.toggle("keyboard-open", keyboardOpen);
   }
 
   function go(n, autoSpeak) {
@@ -696,6 +783,15 @@
   }
 
   // ---- events ----
+  document.addEventListener("pointerdown", unlockSpeech, { once: true, passive: true });
+  document.addEventListener("touchend", unlockSpeech, { once: true, passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateViewport);
+    window.visualViewport.addEventListener("scroll", updateViewport);
+    updateViewport();
+  }
+  els.answer.addEventListener("focus", function () { setTimeout(updateViewport, 0); });
+  els.answer.addEventListener("blur", function () { setTimeout(updateViewport, 0); });
   els.speak.addEventListener("click", function () { say(false); focusAnswer(); });
   els.slow.addEventListener("click", function () { say(true); });
   els.answer.addEventListener("keydown", function (e) {
@@ -721,6 +817,9 @@
     if (e.key === "Enter" && els.answer.disabled && document.activeElement === document.body) {
       handleNext();
     }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && canSpeak) speechSynthesis.resume();
   });
 
   var resetTimer = null;
