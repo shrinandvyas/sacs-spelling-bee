@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#ffd21a"/>
+  <polygon points="256,60 426,158 426,354 256,452 86,354 86,158" fill="#fff" stroke="#16182a" stroke-width="22" stroke-linejoin="round"/>
+  <polygon points="256,92 398,174 398,338 256,420 114,338 114,174" fill="none" stroke="#2f42d9" stroke-width="16" stroke-linejoin="round"/>
+  <text x="256" y="318" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, Arial, sans-serif" font-weight="700" font-size="190" fill="#16182a">Aa</text>
+</svg>

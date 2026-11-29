@@ -7,6 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Spelling Bee Practice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Spelling Bee">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -434,8 +439,15 @@
     <div class="backdrop"></div>
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="vsheetTitle">
       <div class="sheet-head">
-        <h2 id="vsheetTitle">Pronunciation</h2>
+        <h2 id="vsheetTitle">Settings</h2>
         <button class="x" id="closeVsheet" type="button" aria-label="Close">&#10005;</button>
+      </div>
+      <div class="set">
+        <div class="row">
+          <label for="onlySaved">Only the words I saved</label>
+          <input type="checkbox" id="onlySaved">
+        </div>
+        <div class="small" id="savedNote">Tap Save on a word to add it. Works in Scroll and Flashcards.</div>
       </div>
       <div class="set">
         <label for="modeSel">Practice style</label>
@@ -1349,6 +1361,9 @@
     sound: $("fsound"), gear: $("fgear"), start: $("fstart")
   };
   var feedFor = null, feedActive = -1;
+  function FW() { return deckWords(); }   // all words, or only the saved ones when that option is on
+  function feedKey() { return L.id + ":" + FW().length + ":" + (onlyBm ? "s" : "a"); }
+  function feedPos() { var w = FW(); for (var i = 0; i < w.length; i++) if (w[i].w === S.cur) return i; return 0; }
   var ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
   var ICON_SLOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
   var ICON_ABC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l3-9 3 9M4 14h4M12 8v9h3a2 2 0 0 0 0-4.5h-3M12 12.5h2.5a2 2 0 0 0 0-4.5H12M21 9.5a3 3 0 1 0 0 5"/></svg>';
@@ -1367,9 +1382,9 @@
   }
   function buildFeed() {
     fd.scroll.innerHTML = "";
-    feedFor = L.id + ":" + L.words.length;
+    feedFor = feedKey();
     feedActive = -1;
-    L.words.forEach(function (e, i) {
+    FW().forEach(function (e, i) {
       var s = document.createElement("article");
       s.className = "slide";
       s.setAttribute("data-i", i);
@@ -1385,7 +1400,7 @@
     end.className = "slide fend";
     end.innerHTML = '<div class="sl-in"><h2 class="sl-word">All done!</h2><div class="sl-def"></div>' +
       '<button type="button" class="fend-btn" data-act="restart">Start over from word 1</button></div>';
-    end.querySelector(".sl-def").textContent = "You've scrolled through all " + L.words.length + " words in " + L.title + ".";
+    end.querySelector(".sl-def").textContent = "You've scrolled through all " + FW().length + (onlyBm ? " saved words" : " words") + " in " + L.title + ".";
     fd.scroll.appendChild(end);
   }
   function feedRestart() {
@@ -1398,7 +1413,7 @@
   function feedCheck() {
     if (mode !== "feed" || !L || !fd.scroll.clientHeight) return;
     var i = Math.round(fd.scroll.scrollTop / fd.scroll.clientHeight);
-    if (i >= L.words.length) { fd.count.textContent = L.words.length + "/" + L.words.length; return; }   // the "All done" screen
+    if (i >= FW().length) { fd.count.textContent = FW().length + "/" + FW().length; return; }   // the "All done" screen
     feedActivate(i);
   }
   fd.scroll.addEventListener("scroll", function () {
@@ -1407,7 +1422,7 @@
     feedSettle = setTimeout(feedCheck, 140);
   }, { passive: true });
   function fillSlide(i) {
-    var s = fd.scroll.children[i], e = L.words[i];
+    var s = fd.scroll.children[i], e = FW()[i];
     if (!s || !e || s.getAttribute("data-filled")) return;
     s.setAttribute("data-filled", "1");
     getInfo(e.w).then(function (p) {
@@ -1422,19 +1437,19 @@
     });
   }
   function paintBm(i) {
-    var s = fd.scroll.children[i], e = L.words[i];
+    var s = fd.scroll.children[i], e = FW()[i];
     if (!s || !e) return;
     var b = s.querySelector('[data-act="bm"]');
     b.classList.toggle("on", has(bm, e.w));
     b.lastChild.textContent = has(bm, e.w) ? "Saved" : "Save";
   }
   function feedActivate(i) {
-    if (i === feedActive || i < 0 || i >= L.words.length) return;
+    if (i === feedActive || i < 0 || i >= FW().length) return;
     feedActive = i;
-    var e = L.words[i];
+    var e = FW()[i];
     S.cur = e.w;
     save();
-    fd.count.textContent = (i + 1) + "/" + L.words.length;
+    fd.count.textContent = (i + 1) + "/" + FW().length;
     for (var k = -1; k <= 3; k++) fillSlide(i + k);
     paintBm(i);
     if (autoSay && speechUnlocked && mode === "feed" && !anySheetOpen()) say(false, e);
@@ -1444,8 +1459,8 @@
     fd.sound.textContent = "Auto-say: " + (autoSay ? "on" : "off");
     fd.sound.setAttribute("aria-pressed", autoSay ? "true" : "false");
     fd.start.hidden = speechUnlocked || !canSpeak;
-    if (feedFor !== L.id + ":" + L.words.length) buildFeed();
-    var i = L.index[S.cur] || 0;
+    if (feedFor !== feedKey()) buildFeed();
+    var i = feedPos();
     var s = fd.scroll.children[i];
     if (s && feedActive !== i) { fd.scroll.scrollTop = s.offsetTop; feedActivate(i); }
     for (var k = 0; k < fd.scroll.children.length; k++) paintBm(k);
@@ -1454,7 +1469,7 @@
     var b = ev.target.closest && ev.target.closest("[data-act]");
     if (!b) return;
     if (b.getAttribute("data-act") === "restart") { feedRestart(); return; }
-    var i = +b.closest(".slide").getAttribute("data-i"), e = L.words[i], act = b.getAttribute("data-act");
+    var i = +b.closest(".slide").getAttribute("data-i"), e = FW()[i], act = b.getAttribute("data-act");
     if (act === "say") say(false, e);
     else if (act === "slow") say(true, e);
     else if (act === "spell") spellAloud(e.w);
@@ -1463,14 +1478,14 @@
   fd.start.addEventListener("click", function () {
     unlockSpeech();
     fd.start.hidden = true;
-    var e = L && L.words[feedActive];
+    var e = L && FW()[feedActive];
     if (e) say(false, e);
   });
   fd.sound.addEventListener("click", function () {
     autoSay = !autoSay;
     try { localStorage.setItem(AUTO_KEY, autoSay ? "1" : "0"); } catch (e) {}
     renderFeed();
-    if (autoSay && L.words[feedActive]) say(false, L.words[feedActive]);
+    if (autoSay && FW()[feedActive]) say(false, FW()[feedActive]);
   });
   fd.list.addEventListener("click", function () { openLists(); });
   fd.gear.addEventListener("click", function () { openVoice(); });
@@ -1481,7 +1496,7 @@
     var h = fd.scroll.clientHeight;
     if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); fd.scroll.scrollBy({ top: h, behavior: "smooth" }); }
     else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); fd.scroll.scrollBy({ top: -h, behavior: "smooth" }); }
-    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (L.words[feedActive]) say(false, L.words[feedActive]); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (FW()[feedActive]) say(false, FW()[feedActive]); }
   });
 
   // ---- events ----
@@ -1494,8 +1509,11 @@
   }
   els.answer.addEventListener("focus", function () { setTimeout(updateViewport, 0); });
   els.answer.addEventListener("blur", function () { setTimeout(updateViewport, 0); });
+  var onlySavedBox = $("onlySaved"), savedNote = $("savedNote");
   function openVoice() {
     els.sheet.hidden = true; els.lsheet.hidden = true;
+    onlySavedBox.checked = onlyBm;
+    savedNote.textContent = bmCount() ? bmCount() + " saved in this list. Tap Save on a word to add more." : "Nothing saved yet. Tap Save on a word to add it. Works in Scroll and Flashcards.";
     els.prefRec.checked = preferRecording;
     els.rateSel.value = String(baseRate);
     if (!els.rateSel.value) els.rateSel.value = "0.85";
@@ -1504,6 +1522,13 @@
     els.closeVsheet.focus();
   }
   els.gear.addEventListener("click", openVoice);
+  onlySavedBox.addEventListener("change", function () {
+    if (onlySavedBox.checked && !bmCount()) { onlySavedBox.checked = false; savedNote.textContent = "Nothing saved yet. Close this and tap Save on a word first."; return; }
+    onlyBm = onlySavedBox.checked; flipped = false;
+    closeSheets();
+    if (mode === "feed") { feedFor = null; feedActive = -1; }
+    render();
+  });
   els.closeVsheet.addEventListener("click", closeSheets);
   els.prefRec.addEventListener("change", function () {
     preferRecording = els.prefRec.checked;
@@ -1597,6 +1622,10 @@
     readBm();
     applyModeClass();
     render();
+  }
+
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 
   loadLists().then(function (lists) {

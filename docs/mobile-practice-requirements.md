@@ -75,3 +75,8 @@ Provide a simple, child-friendly spelling-practice experience for the Scripps Sc
 - Swipe up for the next word (scroll-snap, like a social media feed). Side buttons: Hear it, Slowly, Spell it, Save (bookmark).
 - "Auto-say" speaks each word as it settles on screen, after a first "Tap to start with sound" (phones need one tap before audio can play).
 - The menu button switches between Scroll, Flashcards and Typing practice.
+
+## Usability
+
+- Settings has an "Only the words I saved" option that limits Scroll and Flashcards to bookmarked words.
+- The app can be added to the iPhone/iPad Home Screen (manifest, icons) and opens full screen. A service worker keeps the app and word lists available offline; recordings and definitions still need a connection, and the computer voice is used when a recording can't load.

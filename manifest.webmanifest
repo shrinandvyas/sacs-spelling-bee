@@ -1,0 +1,16 @@
+{
+  "name": "Spelling Bee Practice",
+  "short_name": "Spelling Bee",
+  "description": "Hear it, see it spelled, and practice the Scripps School Spelling Bee study lists.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffd21a",
+  "theme_color": "#2f42d9",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
