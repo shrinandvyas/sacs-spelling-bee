@@ -487,17 +487,6 @@
 
 <script>
 (function () {
-  // Built-in copy of the 5th grade list. Used only if the list files can't be loaded,
-  // and to carry over progress saved by earlier versions of the app.
-  var FIFTH = [
-    "Halloween","incident","bifocals","fundraiser","organism","disappointment","helium","desperate","concentrate",
-    "stragglers","monorail","bratwurst","Oregon","solidarity","cartridge","civilian","synthetic",
-    "compliment","Japanese","cutlery","geologist","quail","truant","suggested","annoyance","piñata","albino",
-    "exploratory","alphabetical","rebuttal","calico","segregation","fertilizer | fertiliser",
-    "compromise","investment","chisel","bellowed","atmosphere","pamphlet","chimpanzees","interruption","territory",
-    "ridiculous","indigo","integrity","prejudice","sputnik","tortillas","apprentice","Caesar"
-  ];
-  var OLD_KEY = "spellingbee-fifth-grade-v1";
   var LAST_KEY = "sbee:last";
   var STATE_PREFIX = "sbee:list:";
 
@@ -570,24 +559,6 @@
   function freshState(list) {
     return { cur: list.words.length ? list.words[0].w : null, answers: {}, fixed: {}, rt: null };
   }
-  function migrateOld(s) {
-    var raw = localStorage.getItem(OLD_KEY);
-    if (!raw) return;
-    var d = JSON.parse(raw);
-    var names = FIFTH.map(function (x) { return x.split("|")[0].trim(); });
-    var conv = function (m) {
-      var o = {};
-      Object.keys(m || {}).forEach(function (i) { if (names[+i]) o[names[+i]] = m[i]; });
-      return o;
-    };
-    if (typeof d.idx === "number" && names[d.idx]) s.cur = names[d.idx];
-    s.answers = conv(d.answers);
-    s.fixed = conv(d.fixed);
-    if (d.rt && Array.isArray(d.rt.order)) {
-      var order = d.rt.order.map(function (i) { return names[i]; }).filter(Boolean);
-      if (order.length) s.rt = { order: order, pos: +d.rt.pos || 0, answers: conv(d.rt.answers) };
-    }
-  }
   function readState(list) {
     var s = freshState(list);
     try {
@@ -602,8 +573,6 @@
           var order = r.order.filter(function (k) { return k in list.index; });
           if (order.length) s.rt = { order: order, pos: Math.min(Math.max(+r.pos || 0, 0), order.length - 1), answers: r.answers };
         }
-      } else if (list.id === "fifth-grade") {
-        migrateOld(s);
       }
     } catch (e) {}
     if (s.rt) s.rt.pos = Math.min(Math.max(s.rt.pos, 0), s.rt.order.length - 1);
@@ -1633,8 +1602,11 @@
     if (lists.some(function (l) { return l.error; })) addNote("One or more word lists could not be loaded.");
     start(lists);
   }).catch(function () {
-    addNote("Couldn't load the word lists, so the built-in 5th grade list is being used.");
-    start([makeList({ id: "fifth-grade", title: "5th Grade Study Words" }, parseList(FIFTH.join("\n")))]);
+    // No lists, so nothing to practice: say so where it can be seen in every mode.
+    var msg = "Couldn't load the word lists. Check your connection and reload.";
+    addNote(msg);
+    fd.listname.textContent = msg; dk.listname.textContent = msg; els.listname.textContent = msg;
+    fd.start.hidden = true;
   });
 })();
 </script>

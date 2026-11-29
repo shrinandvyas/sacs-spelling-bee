@@ -1,12 +1,6 @@
 {
   "lists": [
     {
-      "id": "fifth-grade",
-      "title": "5th Grade Study Words",
-      "note": "50 words from the Two Bee list",
-      "file": "list-fifth-grade.txt"
-    },
-    {
       "id": "one-bee",
       "title": "One Bee",
       "file": "list-one-bee.txt"

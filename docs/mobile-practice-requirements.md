@@ -13,7 +13,7 @@ Provide a simple, child-friendly spelling-practice experience for the Scripps Sc
 
 ## Practice flow
 
-- Load the word lists described by `lists.json`; retain the built-in fifth-grade list as a fallback if files cannot load.
+- Load the word lists described by `lists.json`; if they cannot load, show a clear message asking the learner to check the connection and reload.
 - Show one prompt at a time without revealing the word itself.
 - Let the learner replay the normal pronunciation and request a slower pronunciation.
 - Check answers case-insensitively and accept alternate spellings defined in the list files.

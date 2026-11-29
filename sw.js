@@ -1,7 +1,6 @@
 // Keeps the app and word lists available offline. Recordings and definitions need a connection (the app falls back to the computer voice).
-var VERSION = "sbee-v1";
-var SHELL = ["./", "index.html", "lists.json", "pronunciations.txt", "audio.json", "list-fifth-grade.txt",
-             "list-one-bee.txt", "list-two-bee.txt", "list-three-bee.txt", "manifest.webmanifest", "icon.svg"];
+var VERSION = "sbee-v2";   // bumped so phones drop the old cached 5th grade list
+var SHELL = ["./", "index.html", "lists.json", "pronunciations.txt", "audio.json",             "list-one-bee.txt", "list-two-bee.txt", "list-three-bee.txt", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", function (e) {
   // addAll fails as a whole if one file is missing, so add them one by one.
